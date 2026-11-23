@@ -147,6 +147,38 @@ main { max-width: 560px; margin: 0 auto; padding: 14px 16px 128px; display: grid
 .pchip.p1 { color: var(--p1); }
 .pchip.p2 { color: var(--p2); }
 
+/* 立て替え（v6） */
+.pchip.tate { color: var(--shared); }
+.row-sub { font-size: 14px; color: var(--shared); overflow-wrap: anywhere; }
+.tk-val { font-family: var(--font-display); font-size: 26px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tk-who { font-size: 14px; color: var(--muted); }
+.tk-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.tk-actions .btn { min-height: 48px; padding: 10px 8px; }
+.tk-note { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.tk-sum { display: grid; padding: 14px; border-radius: 12px; background: var(--shared-soft); }
+.tk-sum .subkpis { border-top-color: color-mix(in srgb, var(--shared) 30%, transparent); }
+.tk-month { font-size: 14px; color: var(--muted); font-weight: 700; margin: 6px 0 0; }
+.tk-list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.tk-list li + li { border-top: 1px solid var(--line); }
+.tk-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; width: 100%; padding: 11px 14px; background: none; border: 0; text-align: left; min-height: 56px; }
+.tk-row:disabled { cursor: default; }
+.tk-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-weight: 500; min-width: 0; }
+.tk-kind { font-size: 14px; border-radius: 6px; padding: 0 7px; font-weight: 700; white-space: nowrap; }
+.tk-kind.tate { background: var(--shared-soft); color: var(--shared); }
+.tk-kind.back { background: var(--seg-bg); color: var(--ink); }
+.tk-sub { grid-column: 1 / 2; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.tk-sub.warn { color: var(--danger); }
+.tk-amt { grid-row: 1 / 3; grid-column: 2; font-family: var(--font-display); font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.tate-toggle { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); text-align: left; font-weight: 500; }
+.tate-toggle .box { width: 22px; height: 22px; border: 2px solid var(--line-strong); border-radius: 6px; flex: none; display: grid; place-items: center; }
+.tate-toggle[aria-pressed="true"] { border-color: var(--shared); background: var(--shared-soft); }
+.tate-toggle[aria-pressed="true"] .box { background: var(--shared); border-color: var(--shared); }
+.tate-toggle[aria-pressed="true"] .box::after { content: ""; width: 6px; height: 11px; border: solid var(--surface); border-width: 0 3px 3px 0; transform: translateY(-1px) rotate(45deg); }
+.tate-box { display: grid; gap: 10px; padding: 12px 14px 14px; border-radius: 12px; background: var(--shared-soft); }
+.tate-box .lab { font-size: 14px; color: var(--muted); font-weight: 500; }
+.tate-box .amount input { font-size: 24px; }
+.tate-box .hint { color: var(--ink); }
+
 /* 毎月の決まった支払い */
 .fixed-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .fixed-btn { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); min-height: 56px; }
@@ -413,6 +445,7 @@ label.btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
   </section>
 
   <section class="card" id="summary" aria-label="この月の集計"></section>
+  <section class="card" id="tatekae" aria-label="立て替え" hidden></section>
   <section class="card" id="money" aria-label="口座の残高と引き落とし予定" hidden></section>
   <section class="card" id="coverage" aria-label="カード明細の取り込み状況" hidden></section>
   <section class="card" id="breakdown" aria-label="支出の内訳"></section>
@@ -447,6 +480,19 @@ label.btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
       <div class="seg two" id="fPerson" role="group" aria-labelledby="fPersonLab">
         <button type="button" data-person="p1" aria-pressed="true"><span class="dot p1"></span><span class="nm">1人目</span></button>
         <button type="button" data-person="p2" aria-pressed="false"><span class="dot p2"></span><span class="nm">2人目</span></button>
+      </div>
+    </div>
+    <div class="field" id="fTateField">
+      <span class="lab">立て替え</span>
+      <button type="button" class="tate-toggle" id="fTateOn" aria-pressed="false"><span class="box" aria-hidden="true"></span><span id="fTateText">2人目の分を立て替えた</span></button>
+      <div class="tate-box" id="fTateBox" hidden>
+        <label class="lab" for="fTate" id="fTateAmtLab">2人目の分</label>
+        <div class="amount"><span class="yen">¥</span><input id="fTate" type="text" inputmode="numeric" autocomplete="off" placeholder="0" maxlength="14"></div>
+        <div class="two-btns">
+          <button type="button" class="btn btn-line" id="fTateHalf">半分</button>
+          <button type="button" class="btn btn-line" id="fTateAll">全額</button>
+        </div>
+        <p class="hint" id="fTateHint"></p>
       </div>
     </div>
     <div class="field">
@@ -703,6 +749,52 @@ label.btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
   </form>
 </div>
 
+<div class="sheet" id="tateSheet" role="dialog" aria-modal="true" aria-labelledby="tateTitle">
+  <div class="grab"></div>
+  <div class="sheet-head">
+    <h2 id="tateTitle">立て替え</h2>
+    <button type="button" class="close-btn" data-close>閉じる</button>
+  </div>
+  <div class="stack-form" id="tateBody"></div>
+</div>
+
+<div class="sheet" id="backSheet" role="dialog" aria-modal="true" aria-labelledby="backTitle">
+  <div class="grab"></div>
+  <div class="sheet-head">
+    <h2 id="backTitle">返したお金を記録</h2>
+    <button type="button" class="close-btn" data-close>閉じる</button>
+  </div>
+  <form id="backForm" novalidate>
+    <div class="field">
+      <span class="lab" id="bDirLab">だれからだれへ</span>
+      <div class="seg two" id="bDir" role="group" aria-labelledby="bDirLab">
+        <button type="button" data-payer="p1" aria-pressed="true"><span class="nm">2人目 → 1人目</span></button>
+        <button type="button" data-payer="p2" aria-pressed="false"><span class="nm">1人目 → 2人目</span></button>
+      </div>
+    </div>
+    <div class="field">
+      <label class="lab" for="bAmount">返した金額</label>
+      <div class="amount"><span class="yen">¥</span><input id="bAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" maxlength="14"></div>
+      <button type="button" class="btn btn-line" id="bAll" hidden>残り全部</button>
+    </div>
+    <div class="field">
+      <label class="lab" for="bDate">日付</label>
+      <input type="date" id="bDate">
+    </div>
+    <div class="field">
+      <label class="lab" for="bMemo">メモ（なくてもOK）</label>
+      <input type="text" id="bMemo" maxlength="100" placeholder="例：現金で" autocomplete="off">
+    </div>
+    <p class="hint">返したお金は、収入や支出には入れません。銀行の明細を取り込むときは、この振り込みのチェックを外してください（支出に二重に入らないように）。</p>
+    <p class="form-error" id="bError" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn btn-line" data-close>やめる</button>
+      <button type="submit" class="btn btn-primary" id="btnBSave">保存する</button>
+    </div>
+    <button type="button" class="btn btn-danger" id="btnBDelete" hidden>この記録を削除</button>
+  </form>
+</div>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
@@ -806,7 +898,8 @@ import { firebaseConfig } from "./config.js";
     local: {},
     imports: {},
     accounts: {}, debits: [], debitsLoaded: false,
-    fixed: [], fixedLoaded: false
+    fixed: [], fixedLoaded: false,
+    tate: [], tateLoaded: false, pendingOpen: null
   };
 
   function pname(p) {
@@ -855,14 +948,82 @@ import { firebaseConfig } from "./config.js";
     const pal = kind === "in" ? IN_COLORS : CAT_COLORS;
     return pal[i % pal.length];
   }
-  function filtered() { return S.view === "all" ? S.entries : S.entries.filter((e) => e.person === S.view); }
-  function totals(list) {
-    let inc = 0, out = 0, shared = 0;
-    for (const e of list) {
-      if (e.kind === "in") inc += e.amount;
-      else { out += e.amount; if (e.shared) shared += e.amount; }
+
+  // ---------- 立て替え ----------
+  // tatekae/{id}
+  //   type "tate"：立て替え。支出の記録に付く。amount は相手の分、payer は立て替えた人（＝その記録の払った人）、
+  //                entry は "YYYY-MM/記録のid"、id は "t-YYYY-MM-記録のid"
+  //   type "back"：返したお金。payer は受け取った人（＝立て替えていた人）。収入・支出には入れない
+  // 集計は負担どおり：立て替えた分は、払った人の支出から引き、相手の支出に入れる。ふたりの合計は変わらない
+  const other = (p) => (p === "p1" ? "p2" : "p1");
+  const entryKey = (e) => `${e.ym}/${e.id}`;
+  const tateIdFor = (ym, id) => `t-${ym}-${id}`;
+  function sanitizeTate(id, d) {
+    if (!d || typeof d !== "object") return null;
+    const type = d.type === "tate" || d.type === "back" ? d.type : null;
+    if (!type) return null;
+    const amount = Math.round(Number(d.amount));
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 99999999) return null;
+    const date = typeof d.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : null;
+    if (!date) return null;
+    const entry = type === "tate" && typeof d.entry === "string" && /^\d{4}-\d{2}\/[^/]{1,300}$/.test(d.entry) ? d.entry : "";
+    return {
+      id, type, date, ym: ymOf(date), amount,
+      payer: d.payer === "p2" ? "p2" : "p1",
+      cat: type === "tate" && typeof d.cat === "string" && d.cat.trim() ? d.cat.slice(0, 20) : "",
+      memo: typeof d.memo === "string" ? d.memo.slice(0, 100) : "",
+      entry,
+      createdAt: Number(d.createdAt) || 0
+    };
+  }
+  let tateIdx = new Map();
+  function setTate(list) {
+    S.tate = list;
+    tateIdx = new Map(list.filter((t) => t.type === "tate" && t.entry).map((t) => [t.entry, t]));
+  }
+  function tateOf(e) { return e ? tateIdx.get(entryKey(e)) || null : null; }
+  // 集計に使う立て替え（支出の記録で、払った人が立て替えたもの）
+  function splitOf(e) {
+    const t = e.kind === "out" ? tateOf(e) : null;
+    return t && t.payer === e.person ? t : null;
+  }
+  // 表示中の家計の行。amt はその家計で数える金額
+  function itemsFor(view) {
+    const out = [];
+    for (const e of S.entries) {
+      const t = splitOf(e);
+      const share = t ? Math.min(t.amount, e.amount) : 0;
+      if (view === "all") out.push({ e, amt: e.amount, t, role: t ? "split" : "own" });
+      else if (e.person === view) out.push({ e, amt: e.amount - share, t, role: t ? "split" : "own" });
+      else if (t && share > 0 && other(e.person) === view) out.push({ e, amt: share, t, role: "covered" });
     }
-    return { inc, out, net: inc - out, shared };
+    return out;
+  }
+  function itemTotals(items) {
+    let inc = 0, out = 0;
+    for (const it of items) { if (it.e.kind === "in") inc += it.amt; else out += it.amt; }
+    return { inc, out, net: inc - out };
+  }
+  function tateSubText(it, view) {
+    const { e, t, role } = it;
+    if (!t) return "";
+    const o = other(e.person);
+    if (role === "covered") return `${pname(e.person)}が立て替え（${fmt(e.amount)}円のうち）`;
+    if (view === "all") return `うち${pname(o)}の分 ${fmt(t.amount)}円を立て替え`;
+    return `支払い ${fmt(e.amount)}円のうち、${pname(o)}の分 ${fmt(t.amount)}円を立て替え`;
+  }
+  // 返す残り。rem1：2人目から1人目へ、rem2：1人目から2人目へ。net が正なら2人目→1人目
+  function tateBalance(excludeId) {
+    const r = { tP1: 0, tP2: 0, bP1: 0, bP2: 0 };
+    for (const t of S.tate) {
+      if (excludeId && t.id === excludeId) continue;
+      r[(t.type === "tate" ? "t" : "b") + (t.payer === "p2" ? "P2" : "P1")] += t.amount;
+    }
+    r.rem1 = r.tP1 - r.bP1; r.rem2 = r.tP2 - r.bP2;
+    r.net = r.rem1 - r.rem2;
+    r.creditor = r.net > 0 ? "p1" : r.net < 0 ? "p2" : null;
+    r.owed = Math.abs(r.net);
+    return r;
   }
 
   // ---------- capabilities ----------
@@ -907,7 +1068,8 @@ import { firebaseConfig } from "./config.js";
     return Object.assign({}, api, {
       doc: (pth) => wrapDoc(api.doc(pth)),
       collection: (pth) => { const c = api.collection(pth); return Object.assign({}, c, { doc: (id) => wrapDoc(c.doc(id)) }); },
-      setMany: (a, b) => track(api.setMany(a, b))
+      setMany: (a, b) => track(api.setMany(a, b)),
+      batch: (ops) => track(api.batch(ops))
     });
   }
 
@@ -952,6 +1114,12 @@ import { firebaseConfig } from "./config.js";
           await track(wrapErr(b.commit()));
           if (onProgress) onProgress(Math.min(i + 400, items.length));
         }
+      },
+      // 記録と立て替えを、まとめて1回で書く（片方だけ残らないように）。ops: [{ path, data } | { path, del: true }]
+      batch: (ops) => {
+        const b = writeBatch(fs);
+        for (const op of ops) { const r = doc(fs, op.path); if (op.del) b.delete(r); else b.set(r, op.data); }
+        return track(wrapErr(b.commit()));
       }
     };
   }
@@ -1001,6 +1169,7 @@ import { firebaseConfig } from "./config.js";
       S.entries = (S.local[ym] || []).map((d) => sanitizeEntry(d.id, d, ym)).filter(Boolean);
       S.loading = S.mode === "connecting";
       render();
+      checkPendingOpen(true);
       return;
     }
     S.loading = true;
@@ -1012,6 +1181,7 @@ import { firebaseConfig } from "./config.js";
         S.entries = snap.docs.map((d) => sanitizeEntry(d.id, d.data(), ym)).filter(Boolean);
         if (!snap.metadata.fromCache) { S.loading = false; S.stale = false; clearTimeout(S.loadTimer); }
         render();
+        checkPendingOpen(!snap.metadata.fromCache);
       }, (err) => {
         if (S.ym !== ym) return;
         clearTimeout(S.loadTimer);
@@ -1025,34 +1195,104 @@ import { firebaseConfig } from "./config.js";
     }
   }
 
-  async function saveEntry(data, editing) {
+  // tate：{ amount }（相手の分）を渡すと立て替えも書く。null なら、付いていた立て替えを消す
+  async function saveEntry(data, editing, tate) {
     const ym = ymOf(data.date);
+    const oldT = tateOf(editing);
+    const tateData = (id) => ({
+      type: "tate", date: data.date, amount: tate.amount, cat: data.cat, payer: data.person, memo: data.memo,
+      entry: `${ym}/${id}`, createdAt: oldT ? (oldT.createdAt || data.updatedAt) : data.updatedAt, updatedAt: data.updatedAt
+    });
     if (!S.db) {
       if (editing) {
         const old = S.local[editing.ym] || [];
         const i = old.findIndex((x) => x.id === editing.id);
         if (i >= 0) old.splice(i, 1);
       }
-      (S.local[ym] = S.local[ym] || []).push(Object.assign({ id: (editing && editing.ym === ym) ? editing.id : "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }, data));
+      const id = (editing && editing.ym === ym) ? editing.id : "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      (S.local[ym] = S.local[ym] || []).push(Object.assign({ id }, data));
+      if (oldT || tate) {
+        const next = S.tate.filter((t) => !oldT || t.id !== oldT.id);
+        if (tate) next.push(sanitizeTate(tateIdFor(ym, id), tateData(id)));
+        setTate(next);
+      }
       subscribeMonth();
       return;
     }
     const coll = S.db.collection(`months/${ym}/entries`);
     const ref = (editing && editing.ym === ym) ? coll.doc(editing.id) : coll.doc();
-    await settle(withRetry(() => ref.set(data)));
-    if (editing && editing.ym !== ym) {
-      await settle(withRetry(() => S.db.collection(`months/${editing.ym}/entries`).doc(editing.id).delete()));
+    if (!oldT && !tate) {
+      await settle(withRetry(() => ref.set(data)));
+      if (editing && editing.ym !== ym) {
+        await settle(withRetry(() => S.db.collection(`months/${editing.ym}/entries`).doc(editing.id).delete()));
+      }
+      return;
     }
+    // 立て替えが付く記録は、記録と立て替えを1回で書く
+    const id = ref.id;
+    const ops = [{ path: `months/${ym}/entries/${id}`, data }];
+    if (editing && editing.ym !== ym) ops.push({ path: `months/${editing.ym}/entries/${editing.id}`, del: true });
+    const tid = tate ? tateIdFor(ym, id) : null;
+    if (oldT && oldT.id !== tid) ops.push({ path: `tatekae/${oldT.id}`, del: true });
+    if (tate) ops.push({ path: `tatekae/${tid}`, data: tateData(id) });
+    await settle(withRetry(() => S.db.batch(ops)));
   }
   async function deleteEntry(e) {
+    const t = tateOf(e);
     if (!S.db) {
       const arr = S.local[e.ym] || [];
       const i = arr.findIndex((x) => x.id === e.id);
       if (i >= 0) arr.splice(i, 1);
+      if (t) setTate(S.tate.filter((x) => x.id !== t.id));
       subscribeMonth();
       return;
     }
+    if (t) {
+      await settle(withRetry(() => S.db.batch([
+        { path: `months/${e.ym}/entries/${e.id}`, del: true },
+        { path: `tatekae/${t.id}`, del: true }
+      ])));
+      return;
+    }
     await settle(withRetry(() => S.db.collection(`months/${e.ym}/entries`).doc(e.id).delete()));
+  }
+
+  function subscribeTate() {
+    try {
+      S.db.collection("tatekae").onSnapshot((snap) => {
+        setTate(snap.docs.map((d) => sanitizeTate(d.id, d.data())).filter(Boolean));
+        S.tateLoaded = true;
+        render();
+        if (openName === "tate") renderTateSheet();
+        if (openName === "back") renderBackForm();
+      }, () => { S.tateLoaded = true; });
+    } catch (e) { S.tateLoaded = true; }
+  }
+  // 立て替えの一覧から、元の記録を開く（ほかの月なら、その月に移ってから）
+  function goToEntry(t) {
+    closeSheet();
+    const [ym, id] = t.entry.split("/");
+    if (ym === S.ym && !S.loading) {
+      const e = S.entries.find((x) => x.id === id);
+      if (e) { openEntry(e); return; }
+      toast("元の記録が見つかりませんでした");
+      openTateSheet();
+      return;
+    }
+    S.pendingOpen = t.entry;
+    if (S.ym !== ym) { S.ym = ym; subscribeMonth(); }
+  }
+  function checkPendingOpen(final) {
+    if (!S.pendingOpen) return;
+    const [ym, id] = S.pendingOpen.split("/");
+    if (ym !== S.ym) { S.pendingOpen = null; return; }
+    const e = S.entries.find((x) => x.id === id);
+    if (e) { S.pendingOpen = null; if (!openName) openEntry(e); return; }
+    if (final) {
+      S.pendingOpen = null;
+      toast("元の記録が見つかりませんでした");
+      if (!openName) openTateSheet();
+    }
   }
 
   let settingsChain = Promise.resolve();
@@ -1108,8 +1348,8 @@ import { firebaseConfig } from "./config.js";
   function renderSummary() {
     const root = $("#summary");
     root.replaceChildren();
-    const list = filtered();
-    const t = totals(list);
+    const items = itemsFor(S.view);
+    const t = itemTotals(items);
     const title = S.view === "all" ? `${ymLabel(S.ym)}　ふたりの合計` : `${ymLabel(S.ym)}　${pname(S.view)}の家計`;
     root.append(
       h("h2", null, title),
@@ -1123,7 +1363,7 @@ import { firebaseConfig } from "./config.js";
     if (S.view === "all") {
       const people = h("div", { class: "people" });
       for (const p of ["p1", "p2"]) {
-        const pt = totals(S.entries.filter((e) => e.person === p));
+        const pt = itemTotals(itemsFor(p));
         people.append(h("div", { class: "prow" },
           h("span", { class: "who" }, h("span", { class: `dot ${p}` }), h("span", null, pname(p))),
           h("span", { class: "num" }, h("small", null, "収入"), yen(pt.inc)),
@@ -1131,20 +1371,66 @@ import { firebaseConfig } from "./config.js";
         ));
       }
       root.append(people);
+      if (items.some((it) => it.t)) root.append(h("p", { class: "tk-note" }, "ふたりの支出は、立て替えた分を、負担する人の支出に入れて数えています。"));
+    } else {
+      // この家計で、立て替えた分・立て替えてもらった分
+      const o = other(S.view);
+      const gave = items.filter((it) => it.role === "split").reduce((s, it) => s + Math.min(it.t.amount, it.e.amount), 0);
+      const got = items.filter((it) => it.role === "covered").reduce((s, it) => s + it.amt, 0);
+      if (gave) root.append(h("p", { class: "tk-note" }, `${pname(o)}の分として立て替えた ${yen(gave)} は、${pname(o)}の支出に入れています。`));
+      if (got) root.append(h("p", { class: "tk-note" }, `${pname(o)}が立て替えた ${yen(got)} を、この支出に入れています。`));
     }
+  }
+
+  function tateSummaryEls() {
+    const b = tateBalance();
+    const els = [];
+    if (b.net === 0) {
+      els.push(h("div", { class: "tk-who" }, "返す残り"), h("div", { class: "tk-val" }, yen(0)));
+    } else {
+      const c = b.creditor, d = other(c);
+      els.push(h("div", { class: "tk-who" }, `${pname(d)}から${pname(c)}へ返す残り`), h("div", { class: "tk-val" }, yen(b.owed)));
+    }
+    const has1 = b.tP1 + b.bP1 > 0, has2 = b.tP2 + b.bP2 > 0;
+    if (has1 && has2) {
+      els.push(h("div", { class: "subkpis" },
+        h("div", null, h("div", { class: "lab" }, `${pname("p2")}→${pname("p1")}の残り`), h("div", { class: "val" }, signed(b.rem1).replace(/^\+/, ""))),
+        h("div", null, h("div", { class: "lab" }, `${pname("p1")}→${pname("p2")}の残り`), h("div", { class: "val" }, signed(b.rem2).replace(/^\+/, "")))
+      ), h("p", { class: "tk-note" }, "お互いの立て替えを差し引いた金額です。"));
+    } else {
+      const c = has2 ? "p2" : "p1";
+      els.push(h("div", { class: "subkpis" },
+        h("div", null, h("div", { class: "lab" }, `${pname(c)}が立て替えた合計`), h("div", { class: "val" }, yen(c === "p1" ? b.tP1 : b.tP2))),
+        h("div", null, h("div", { class: "lab" }, `${pname(other(c))}が返した合計`), h("div", { class: "val" }, yen(c === "p1" ? b.bP1 : b.bP2)))
+      ));
+    }
+    return els;
+  }
+  function renderTate() {
+    const card = $("#tatekae");
+    if (S.mode === "connecting" || !S.tate.length) { card.hidden = true; card.replaceChildren(); return; }
+    card.hidden = false;
+    card.replaceChildren(
+      h("h2", null, "立て替え（これまでの分）"),
+      ...tateSummaryEls(),
+      h("div", { class: "tk-actions" },
+        S.canWrite ? h("button", { type: "button", class: "btn btn-line", onclick: () => openBack(null) }, "返したお金を記録") : null,
+        h("button", { type: "button", class: "btn btn-line", onclick: openTateSheet }, "くわしく見る")
+      )
+    );
   }
 
   function renderBreakdown() {
     const root = $("#breakdown");
     root.replaceChildren(h("h2", null, "支出の内訳"));
-    const outs = filtered().filter((e) => e.kind === "out");
-    const total = outs.reduce((a, e) => a + e.amount, 0);
+    const outs = itemsFor(S.view).filter((it) => it.e.kind === "out" && it.amt > 0);
+    const total = outs.reduce((a, it) => a + it.amt, 0);
     if (!total) {
       root.append(h("p", { class: "muted" }, S.loading ? "読み込んでいます…" : "この月の支出はまだありません。"));
       return;
     }
     const by = new Map();
-    for (const e of outs) by.set(e.cat, (by.get(e.cat) || 0) + e.amount);
+    for (const it of outs) by.set(it.e.cat, (by.get(it.e.cat) || 0) + it.amt);
     const rows = [...by.entries()].sort((a, b) => b[1] - a[1]);
     const stack = h("div", { class: "stack", role: "img", "aria-label": "費目ごとの支出の割合" });
     for (const [cat, v] of rows) stack.append(h("span", { style: `flex:${v} 1 0;background:${catColor(cat, "out")}`, title: `${cat} ${yen(v)}` }));
@@ -1160,23 +1446,28 @@ import { firebaseConfig } from "./config.js";
     }
   }
 
-  function rowEl(e) {
+  function rowEl(it) {
+    const { e, amt } = it;
+    const sub = tateSubText(it, S.view);
+    const sign = e.kind === "in" ? "+" : amt > 0 ? "−" : "";
     const btn = h("button", {
       class: "row", type: "button",
       disabled: !S.canWrite,
-      "aria-label": `${dayLabel(e.date)} ${e.cat} ${e.kind === "in" ? "収入" : "支出"} ${yen(e.amount)} ${pname(e.person)}${e.memo ? " " + e.memo : ""}`,
+      "aria-label": `${dayLabel(e.date)} ${e.cat} ${e.kind === "in" ? "収入" : "支出"} ${yen(amt)} ${pname(e.person)}${sub ? " " + sub : ""}${e.memo ? " " + e.memo : ""}`,
       onclick: () => openEntry(e)
     },
       h("span", { class: "cdot", style: `background:${catColor(e.cat, e.kind)}` }),
       h("span", { class: "row-main" },
         h("span", { class: "row-title" }, e.cat),
-        e.memo ? h("span", { class: "row-memo" }, e.memo) : null
+        e.memo ? h("span", { class: "row-memo" }, e.memo) : null,
+        sub ? h("span", { class: "row-sub" }, sub) : null
       ),
       h("span", { class: "row-tags" },
         h("span", { class: `pchip ${e.person}` }, pname(e.person)),
+        it.t ? h("span", { class: "pchip tate" }, "立て替え") : null,
         e.src === "fixed" ? h("span", { class: "pchip fixed" }, "毎月") : null
       ),
-      h("span", { class: `row-amt ${e.kind}` }, (e.kind === "in" ? "+" : "−") + fmt(e.amount))
+      h("span", { class: `row-amt ${e.kind}` }, sign + fmt(amt))
     );
     return h("li", null, btn);
   }
@@ -1184,7 +1475,7 @@ import { firebaseConfig } from "./config.js";
   function renderList() {
     const root = $("#list");
     root.replaceChildren();
-    const list = filtered();
+    const list = itemsFor(S.view);
     if (!list.length) {
       if (S.loading) return;
       const who = S.view === "all" ? "" : `${pname(S.view)}の`;
@@ -1195,19 +1486,19 @@ import { firebaseConfig } from "./config.js";
       return;
     }
     const byDay = new Map();
-    const sorted = [...list].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
-    for (const e of sorted) {
-      if (!byDay.has(e.date)) byDay.set(e.date, []);
-      byDay.get(e.date).push(e);
+    const sorted = [...list].sort((a, b) => b.e.date.localeCompare(a.e.date) || b.e.createdAt - a.e.createdAt);
+    for (const it of sorted) {
+      if (!byDay.has(it.e.date)) byDay.set(it.e.date, []);
+      byDay.get(it.e.date).push(it);
     }
     for (const [date, items] of byDay) {
-      const t = totals(items);
+      const t = itemTotals(items);
       const sums = h("span", { class: "sums" },
         t.out ? h("span", null, "支出 " + yen(t.out)) : null,
         t.inc ? h("span", null, "収入 " + yen(t.inc)) : null
       );
       const ul = h("ul", { class: "rows" });
-      for (const e of items) ul.append(rowEl(e));
+      for (const it of items) ul.append(rowEl(it));
       root.append(h("section", { class: "day-group", "aria-label": dayLabel(date) },
         h("div", { class: "day-head" }, h("span", { class: "day" }, dayLabel(date)), sums),
         ul
@@ -1221,6 +1512,7 @@ import { firebaseConfig } from "./config.js";
     renderMePick();
     renderSetup();
     renderSummary();
+    renderTate();
     renderMoney();
     renderCoverage();
     renderBreakdown();
@@ -1230,7 +1522,7 @@ import { firebaseConfig } from "./config.js";
   }
 
   // ---------- sheets ----------
-  const SHEETS = { entry: "#entrySheet", settings: "#settingsSheet", import: "#importSheet", balance: "#balanceSheet", fixed: "#fixedSheet" };
+  const SHEETS = { entry: "#entrySheet", settings: "#settingsSheet", import: "#importSheet", balance: "#balanceSheet", fixed: "#fixedSheet", tate: "#tateSheet", back: "#backSheet" };
   let openName = null, lastFocus = null;
   function openSheet(name) {
     lastFocus = document.activeElement;
@@ -1251,7 +1543,7 @@ import { firebaseConfig } from "./config.js";
   }
 
   // ---------- entry form ----------
-  const F = { kind: "out", cat: null, person: "p1", editing: null };
+  const F = { kind: "out", cat: null, person: "p1", editing: null, tateOn: false };
   function defaultDate() {
     const t = todayStr();
     return ymOf(t) === S.ym ? t : `${S.ym}-01`;
@@ -1273,6 +1565,19 @@ import { firebaseConfig } from "./config.js";
       b.setAttribute("aria-pressed", String(b.dataset.person === F.person));
       b.querySelector(".nm").textContent = pname(b.dataset.person);
     }
+    const o = pname(other(F.person));
+    $("#fTateField").hidden = F.kind !== "out";
+    $("#fTateOn").setAttribute("aria-pressed", String(F.tateOn));
+    $("#fTateText").textContent = `${o}の分を立て替えた`;
+    $("#fTateBox").hidden = !F.tateOn;
+    $("#fTateAmtLab").textContent = `${o}の分`;
+    $("#fTateHint").textContent = `${o}の分は${o}の支出として数え、立て替えの「返す残り」に足します。`;
+  }
+  function fillTate(half) {
+    const a = parseAmount($("#fAmount").value);
+    if (!a) { $("#formError").textContent = "先に、上の金額を入れてください。"; $("#fAmount").focus(); return; }
+    $("#formError").textContent = "";
+    $("#fTate").value = String(half ? Math.max(1, Math.floor(a / 2)) : a);
   }
   let deleteTimer = null;
   function resetDeleteBtn() {
@@ -1287,6 +1592,9 @@ import { firebaseConfig } from "./config.js";
     F.kind = e ? e.kind : "out";
     F.cat = e ? e.cat : null;
     F.person = e ? e.person : S.me;
+    const t = e ? splitOf(e) : null;
+    F.tateOn = !!t;
+    $("#fTate").value = t ? String(t.amount) : "";
     $("#fAmount").value = e ? String(e.amount) : "";
     $("#fDate").value = e ? e.date : defaultDate();
     $("#fMemo").value = e ? e.memo : "";
@@ -1308,6 +1616,14 @@ import { firebaseConfig } from "./config.js";
     if (!amount) { err.textContent = "金額を数字で入れてください（1円以上）。"; $("#fAmount").focus(); return; }
     if (!F.cat) { err.textContent = "費目を選んでください。"; return; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { err.textContent = "日付を選んでください。"; return; }
+    let tate = null;
+    if (F.kind === "out" && F.tateOn) {
+      const o = pname(other(F.person));
+      const v = parseAmount($("#fTate").value);
+      if (!v) { err.textContent = `立て替えた金額（${o}の分）を数字で入れてください。`; $("#fTate").focus(); return; }
+      if (v > amount) { err.textContent = `${o}の分は、金額（${yen(amount)}）以下にしてください。`; $("#fTate").focus(); return; }
+      tate = { amount: v };
+    }
     const now = Date.now();
     const data = {
       date, kind: F.kind, amount, cat: F.cat, person: F.person,
@@ -1320,11 +1636,11 @@ import { firebaseConfig } from "./config.js";
     const btn = $("#btnSave");
     btn.disabled = true;
     try {
-      await saveEntry(data, F.editing);
+      await saveEntry(data, F.editing, tate);
       if (F.editing && F.editing.src) refreshDebits(300);
       closeSheet();
       const moved = ymOf(date) !== S.ym;
-      toast(moved ? `${ymLabel(ymOf(date))}の記録に入れました` : (F.editing ? "直しました" : "記録しました"));
+      toast((moved ? `${ymLabel(ymOf(date))}の記録に入れました` : (F.editing ? "直しました" : "記録しました")) + (tate ? `（立て替え ${yen(tate.amount)}）` : ""));
     } catch (e) {
       err.textContent = writeErrorText(e);
     } finally {
@@ -1406,9 +1722,13 @@ import { firebaseConfig } from "./config.js";
       if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
       return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
-    const rows = [["日付", "収支", "金額", "費目", "人", "メモ"]];
-    const list = [...filtered()].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
-    for (const e of list) rows.push([e.date, e.kind === "in" ? "収入" : "支出", e.amount, e.cat, pname(e.person), e.memo]);
+    // 金額は表示中の家計で数える金額（立て替えは負担どおり）。「人」は払った人
+    const rows = [["日付", "収支", "金額", "費目", "人", "立て替え", "メモ"]];
+    const list = itemsFor(S.view).sort((a, b) => a.e.date.localeCompare(b.e.date) || a.e.createdAt - b.e.createdAt);
+    for (const it of list) {
+      const e = it.e;
+      rows.push([e.date, e.kind === "in" ? "収入" : "支出", it.amt, e.cat, pname(e.person), tateSubText(it, S.view), e.memo]);
+    }
     return { text: rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n", count: list.length };
   }
   function saveFile(filename, text, type) {
@@ -2059,6 +2379,171 @@ import { firebaseConfig } from "./config.js";
     }
   }
 
+  // ---------- 立て替えの一覧・返したお金 ----------
+  function openTateSheet() { renderTateSheet(); openSheet("tate"); }
+  const orphanArm = { id: null, timer: null };
+  function isOrphan(t) {
+    return t.type === "tate" && t.ym === S.ym && !S.loading && !S.entries.some((e) => entryKey(e) === t.entry);
+  }
+  async function deleteTateRec(t) {
+    if (!S.db) { setTate(S.tate.filter((x) => x.id !== t.id)); render(); renderTateSheet(); return; }
+    await settle(withRetry(() => S.db.collection("tatekae").doc(t.id).delete()));
+  }
+  function tateRowEl(t) {
+    const orphan = isOrphan(t);
+    const armed = orphanArm.id === t.id;
+    const title = t.type === "tate"
+      ? [h("span", { class: "tk-kind tate" }, "立て替え"), h("span", null, t.cat || "支出")]
+      : [h("span", { class: "tk-kind back" }, "返した")];
+    let sub = t.type === "tate"
+      ? `${dayLabel(t.date)}　${pname(t.payer)}が${pname(other(t.payer))}の分を立て替え`
+      : `${dayLabel(t.date)}　${pname(other(t.payer))}から${pname(t.payer)}へ`;
+    if (t.memo) sub += `　${t.memo}`;
+    const onclick = async () => {
+      if (t.type === "back") { closeSheet(); openBack(t, true); return; }
+      if (!orphan) { goToEntry(t); return; }
+      if (!armed) {
+        orphanArm.id = t.id;
+        clearTimeout(orphanArm.timer);
+        orphanArm.timer = setTimeout(() => { orphanArm.id = null; if (openName === "tate") renderTateSheet(); }, 4000);
+        renderTateSheet();
+        return;
+      }
+      orphanArm.id = null;
+      try { await deleteTateRec(t); toast("立て替えの記録を消しました"); }
+      catch (e) { toast(writeErrorText(e)); }
+    };
+    return h("li", null, h("button", {
+      type: "button", class: "tk-row", disabled: !S.canWrite, onclick,
+      "aria-label": `${t.type === "tate" ? "立て替え " + (t.cat || "") : "返した"} ${yen(t.amount)} ${sub}${orphan ? " 元の記録が見つかりません" : ""}`
+    },
+      h("span", { class: "tk-title" }, title),
+      h("span", { class: "tk-amt" }, yen(t.amount)),
+      h("span", { class: "tk-sub" }, sub),
+      orphan ? h("span", { class: "tk-sub warn" }, armed ? "もう一度押すと、この立て替えを消します" : "元の記録が見つかりません。押すと消せます") : null
+    ));
+  }
+  function renderTateSheet() {
+    const root = $("#tateBody");
+    const parts = [h("div", { class: "tk-sum" }, tateSummaryEls())];
+    if (S.canWrite) parts.push(h("button", { type: "button", class: "btn btn-primary", onclick: () => { closeSheet(); openBack(null, true); } }, "返したお金を記録"));
+    parts.push(h("p", { class: "hint" }, "立て替えは、「＋ 記録する」で支出を入れるときに「立て替え」を押すと入ります。カードの明細から取り込んだ記録も、開いて「立て替え」を押せます。下の立て替えを押すと、元の記録が開きます。"));
+    const list = [...S.tate].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+    if (!list.length) {
+      parts.push(h("p", { class: "muted" }, "まだ立て替えの記録はありません。"));
+    } else {
+      let ym = null, ul = null;
+      for (const t of list) {
+        if (t.ym !== ym) {
+          ym = t.ym;
+          ul = h("ul", { class: "tk-list" });
+          parts.push(h("section", { class: "field", "aria-label": ymLabel(ym) }, h("h3", { class: "tk-month" }, ymLabel(ym)), ul));
+        }
+        ul.append(tateRowEl(t));
+      }
+    }
+    root.replaceChildren(...parts);
+  }
+
+  const BK = { editing: null, payer: "p1", fromList: false };
+  function resetBackDelete() {
+    clearTimeout(BK.delTimer);
+    const b = $("#btnBDelete");
+    b.classList.remove("armed");
+    b.textContent = "この記録を削除";
+  }
+  function openBack(rec, fromList) {
+    if (!S.canWrite) return;
+    BK.editing = rec || null;
+    BK.fromList = !!fromList;
+    const b = tateBalance();
+    BK.payer = rec ? rec.payer : (b.net < 0 ? "p2" : "p1");
+    $("#bAmount").value = rec ? String(rec.amount) : "";
+    $("#bDate").value = rec ? rec.date : todayStr();
+    $("#bMemo").value = rec ? rec.memo : "";
+    $("#backTitle").textContent = rec ? "返したお金を直す" : "返したお金を記録";
+    $("#btnBDelete").hidden = !rec;
+    $("#bError").textContent = "";
+    $("#btnBSave").disabled = false;
+    resetBackDelete();
+    renderBackForm();
+    openSheet("back");
+    if (!rec) setTimeout(() => { try { $("#bAmount").focus(); } catch (x) { /* ignore */ } }, 60);
+  }
+  function renderBackForm() {
+    for (const btn of $$("#bDir button")) {
+      const p = btn.dataset.payer;
+      btn.setAttribute("aria-pressed", String(p === BK.payer));
+      btn.querySelector(".nm").textContent = `${pname(other(p))} → ${pname(p)}`;
+    }
+    const b = tateBalance(BK.editing && BK.editing.id);
+    const owed = BK.payer === "p1" ? Math.max(0, b.net) : Math.max(0, -b.net);
+    const all = $("#bAll");
+    all.hidden = owed <= 0;
+    all.dataset.v = String(owed);
+    all.textContent = `残り全部（${yen(owed)}）`;
+  }
+  function afterBack(msg) {
+    closeSheet();
+    toast(msg);
+    if (BK.fromList) openTateSheet();
+  }
+  async function submitBack(ev) {
+    ev.preventDefault();
+    const err = $("#bError");
+    err.textContent = "";
+    const amount = parseAmount($("#bAmount").value);
+    const date = $("#bDate").value;
+    if (!amount) { err.textContent = "返した金額を数字で入れてください（1円以上）。"; $("#bAmount").focus(); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { err.textContent = "日付を選んでください。"; return; }
+    const now = Date.now();
+    const data = {
+      type: "back", date, amount, payer: BK.payer,
+      memo: $("#bMemo").value.trim().slice(0, 100),
+      createdAt: BK.editing ? (BK.editing.createdAt || now) : now,
+      updatedAt: now
+    };
+    const btn = $("#btnBSave");
+    btn.disabled = true;
+    try {
+      if (!S.db) {
+        const id = BK.editing ? BK.editing.id : "lb" + Date.now().toString(36);
+        setTate(S.tate.filter((t) => t.id !== id).concat(sanitizeTate(id, data)));
+        render();
+      } else {
+        const coll = S.db.collection("tatekae");
+        const ref = BK.editing ? coll.doc(BK.editing.id) : coll.doc();
+        await settle(withRetry(() => ref.set(data)));
+      }
+      afterBack(BK.editing ? "直しました" : `返したお金 ${yen(amount)} を記録しました`);
+    } catch (e) {
+      err.textContent = writeErrorText(e);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+  async function deleteBack() {
+    const b = $("#btnBDelete");
+    if (!BK.editing) return;
+    if (!b.classList.contains("armed")) {
+      b.classList.add("armed");
+      b.textContent = "もう一度押すと削除します";
+      clearTimeout(BK.delTimer);
+      BK.delTimer = setTimeout(resetBackDelete, 4000);
+      return;
+    }
+    b.disabled = true;
+    try {
+      await deleteTateRec(BK.editing);
+      afterBack("削除しました");
+    } catch (e) {
+      $("#bError").textContent = writeErrorText(e);
+    } finally {
+      b.disabled = false;
+      resetBackDelete();
+    }
+  }
+
   // ---------- 毎月の決まった支払い ----------
   // fixed/{id}: name, kind, amount, cat, person, day(1〜31。31は月末), startYm, doneYm（自動で記録し終えた月）
   function sanitizeFixed(id, d) {
@@ -2338,6 +2823,19 @@ import { firebaseConfig } from "./config.js";
     }
     for (const b of $$("#fPerson button")) b.addEventListener("click", () => { F.person = b.dataset.person; renderForm(); });
     $("#fAmount").addEventListener("blur", (e) => { const n = parseAmount(e.target.value); if (n) e.target.value = String(n); });
+    $("#fTateOn").addEventListener("click", () => {
+      F.tateOn = !F.tateOn;
+      renderForm();
+      if (F.tateOn && !$("#fTate").value) setTimeout(() => { try { $("#fTate").focus(); } catch (x) { /* ignore */ } }, 30);
+    });
+    $("#fTateHalf").addEventListener("click", () => fillTate(true));
+    $("#fTateAll").addEventListener("click", () => fillTate(false));
+    $("#fTate").addEventListener("blur", (e) => { const n = parseAmount(e.target.value); if (n) e.target.value = String(n); });
+    for (const b of $$("#bDir button")) b.addEventListener("click", () => { BK.payer = b.dataset.payer; renderBackForm(); });
+    $("#bAll").addEventListener("click", (e) => { $("#bAmount").value = e.currentTarget.dataset.v || ""; });
+    $("#bAmount").addEventListener("blur", (e) => { const n = parseAmount(e.target.value); if (n) e.target.value = String(n); });
+    $("#backForm").addEventListener("submit", submitBack);
+    $("#btnBDelete").addEventListener("click", deleteBack);
     $("#entryForm").addEventListener("submit", submitEntry);
     $("#btnDelete").addEventListener("click", async () => {
       const b = $("#btnDelete");
@@ -2412,7 +2910,7 @@ import { firebaseConfig } from "./config.js";
   }
 
   // ---------- バックアップ ----------
-  const BACKUP_PATH = /^(settings\/main|imports\/[\w.~:@+-]+|accounts\/[\w.~:@+-]+|fixed\/[\w.~:@+-]+|months\/\d{4}-\d{2}\/entries\/[\w.~:@+-]+)$/;
+  const BACKUP_PATH = /^(settings\/main|imports\/[\w.~:@+-]+|accounts\/[\w.~:@+-]+|fixed\/[\w.~:@+-]+|tatekae\/[\w.~:@+-]+|months\/\d{4}-\d{2}\/entries\/[\w.~:@+-]+)$/;
   async function backupSave() {
     if (!S.db) return;
     const st = $("#backupStatus");
@@ -2421,7 +2919,7 @@ import { firebaseConfig } from "./config.js";
       const docs = {};
       const settings = await S.db.doc("settings/main").get();
       if (settings.exists) docs["settings/main"] = settings.data();
-      for (const c of ["imports", "accounts", "fixed"]) {
+      for (const c of ["imports", "accounts", "fixed", "tatekae"]) {
         const q = await S.db.collection(c).get();
         for (const d of q.docs) docs[`${c}/${d.id}`] = d.data();
       }
@@ -2535,6 +3033,7 @@ import { firebaseConfig } from "./config.js";
     subscribeImports();
     subscribeAccounts();
     subscribeFixed();
+    subscribeTate();
     subscribeMonth();
     refreshDebits();
   }
