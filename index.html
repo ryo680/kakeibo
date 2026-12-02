@@ -1540,6 +1540,7 @@ import { firebaseConfig } from "./config.js";
     document.documentElement.classList.remove("lock");
     openName = null;
     if (lastFocus && typeof lastFocus.focus === "function") { try { lastFocus.focus(); } catch (e) { /* ignore */ } }
+    setTimeout(reloadIfNewVersion, 1500); // 新しい版が届いていて、シートを開いていたあいだ待っていた分
   }
 
   // ---------- entry form ----------
@@ -1867,7 +1868,16 @@ import { firebaseConfig } from "./config.js";
       if (si < 0 || ai < 0) continue;
       const v = toNum(row[ai]);
       if (!v) continue;
-      out.push({ date: toDate(row[di]), desc: cleanDesc(row[si]), amount: Math.abs(v), kind: v < 0 ? "in" : "out", refund: v < 0 });
+      // dカードは、金額のあとの列に店のくわしい名前が入ることがある（例：Square → SQ*BARBERSHOP …）
+      let extra = "";
+      for (let i = row.length - 1; i > ai; i--) {
+        if (row[i] !== "" && toNum(row[i]) == null && !toDate(row[i])) { extra = row[i]; break; }
+      }
+      const shop = cleanDesc(row[si]), more = cleanDesc(extra);
+      let desc = shop;
+      if (more && more !== shop) desc = more.includes(shop) ? more : cleanDesc(shop + " " + more);
+      // legacy：v6 までの店名（同じ明細を二重に取り込まないために使う）
+      out.push({ date: toDate(row[di]), desc, legacy: desc !== shop ? shop : "", amount: Math.abs(v), kind: v < 0 ? "in" : "out", refund: v < 0 });
     }
     if (out.length) return { rows: out, source: "card", label: "カードの明細", fmt: "headerless" };
     return { rows: [], source: "", label: "" };
@@ -1875,13 +1885,13 @@ import { firebaseConfig } from "./config.js";
 
   const RULES_OUT = [
     [/ドラッグ|マツモトキヨシ|マツキヨ|ダイコク|スギ薬局|ココカラ|ウエルシア|サンドラッグ|キリン堂|コクミン|ツルハ|ダイソー|DAISO|セリア|キャンドゥ|無印|MUJI|ニトリ|コーナン|カインズ|ホームセンター|ロフト|ハンズ/i, "日用品"],
-    [/病院|クリニック|医院|診療所|歯科|調剤|薬局/, "医療費"],
+    [/病院|クリニック|医院|診療所|歯科|調剤|薬局|医療法人|整形外科|内科|眼科|皮膚科|耳鼻|小児科|イリョウホウジン|ビョウイン|ヤッキョク|チョウザイ/, "医療費"],
     [/スーパー|ライフ|玉出|万代|コープ|生協|イオン|AEON|マックスバリュ|フレスコ|ダイエー|サンディ|成城石井|オークワ|コノミヤ|ローソン|LAWSON|ファミリーマート|FAMILYMART|ファミマ|セブン-?イレブン|7-ELEVEN|SEVEN-ELEVEN|ミニストップ|デイリーヤマザキ|マクドナルド|MCDONALD|モスバーガー|すき家|吉野家|松屋|なか卯|ガスト|サイゼリヤ|スシロー|くら寿司|はま寿司|王将|ケンタッキー|ミスタードーナツ|スターバックス|STARBUCKS|ドトール|タリーズ|コメダ|UBER ?EATS|出前館|WOLT|弁当|食堂|レストラン|カフェ|CAFE|ベーカリー|精肉|鮮魚|青果/i, "食費"],
     [/ドコモ|DOCOMO|NTT|ソフトバンク|SOFTBANK|KDDI|楽天モバイル|AHAMO|UQ|ワイモバイル|Y!?MOBILE|IIJ|MINEO|POVO|LINEMO|OCN|BIGLOBE|プロバイダ/i, "通信費"],
     [/電力|でんき|電気料|ガス|水道/, "水道光熱費"],
-    [/JR|ジェイアール|地下鉄|METRO|メトロ|ICOCA|イコカ|PITAPA|SUICA|タクシー|TAXI|阪急|阪神|京阪|近鉄|南海|新幹線|駐車|パーキング|ETC|ENEOS|出光|コスモ石油|ガソリン/i, "交通費"],
-    [/ユニクロ|UNIQLO|ジーユー|しまむら|ZARA|H&M|ABC-?MART|美容|ヘア|HAIR|理容|サロン|コスメ/i, "衣服・美容"],
-    [/NETFLIX|SPOTIFY|YOUTUBE|DISNEY|HULU|U-NEXT|ABEMA|NINTENDO|任天堂|PLAYSTATION|STEAM|映画|シネマ|カラオケ|ゲーム|書店|BOOK|ブックオフ|TSUTAYA|紀伊國屋|ジュンク堂/i, "趣味・娯楽"],
+    [/JR|ジェイアール|地下鉄|METRO|メトロ|ICOCA|イコカ|PITAPA|SUICA|タクシー|TAXI|阪急|阪神|京阪|近鉄|南海|ハンキュウ|ハンシン|ケイハン|キンテツ|ナンカイ|鉄道|テツドウ|交通利用|新幹線|駐車|パーキング|ETC|ENEOS|出光|コスモ石油|ガソリン/i, "交通費"],
+    [/ユニクロ|UNIQLO|ジーユー|しまむら|ZARA|H&M|ABC-?MART|美容|ヘア|HAIR|理容|理髪|BARBER|バーバー|サロン|コスメ/i, "衣服・美容"],
+    [/NETFLIX|ネットフリックス|SPOTIFY|YOUTUBE|DISNEY|HULU|U-NEXT|ABEMA|NINTENDO|任天堂|PLAYSTATION|STEAM|映画|シネマ|カラオケ|ゲーム|書店|BOOK|ブックオフ|TSUTAYA|紀伊國屋|ジュンク堂/i, "趣味・娯楽"],
     [/家賃|賃料|管理費|不動産/, "住居費"],
     [/保険|税/, "税・保険"]
   ];
@@ -1895,9 +1905,16 @@ import { firebaseConfig } from "./config.js";
     if (list.includes(name)) return name;
     return list.includes("その他") ? "その他" : list[list.length - 1];
   }
+  // 半角カナの明細（楽天カードなど）は「ﾛ-ｿﾝ」「ｲﾘﾖｳ」のように、長音が「-」、小さい字が大きい字になる。
+  // 見当をつけるときだけ、店名と言葉の両方を同じ形（長音は「ー」、小さい字は大きい字）にそろえて比べる
+  const bigKana = (t) => t.replace(/[ァィゥェォッャュョヮぁぃぅぇぉっゃゅょゎ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 1));
+  const kanaKey = (t) => bigKana(toHalf(t).replace(/([ァ-ヶー])[-‐‑–—―−]/g, "$1ー"));
+  const keyedRules = (rules) => rules.map(([re, cat]) => [new RegExp(kanaKey(re.source), re.flags), cat]);
+  const RULES_OUT_K = keyedRules(RULES_OUT), RULES_IN_K = keyedRules(RULES_IN);
   function guessCat(desc, kind, refund) {
     if (refund) return pickCat("その他", "in");
-    for (const [re, cat] of (kind === "in" ? RULES_IN : RULES_OUT)) if (re.test(desc)) return pickCat(cat, kind);
+    const key = kanaKey(desc);
+    for (const [re, cat] of (kind === "in" ? RULES_IN_K : RULES_OUT_K)) if (re.test(key)) return pickCat(cat, kind);
     return pickCat("その他", kind);
   }
   function hashKey(s) {
@@ -1915,14 +1932,20 @@ import { firebaseConfig } from "./config.js";
     return snap.docs.map((d) => Object.assign({ id: d.id }, d.data() || {}));
   }
   async function prepareRows(parsed) {
-    const seen = new Map();
+    const seen = new Map(), seenOld = new Map();
     const rows = parsed.rows.slice(0, 500).map((r, idx) => {
       const base = `${r.date}|${r.kind}|${r.amount}|${r.desc}`;
       const n = (seen.get(base) || 0) + 1;
       seen.set(base, n);
       const key = `${base}|#${n}`;
+      // v6 までと同じ数え方のキー（店名が変わった行だけ使う）
+      const oldBase = `${r.date}|${r.kind}|${r.amount}|${r.legacy || r.desc}`;
+      const m = (seenOld.get(oldBase) || 0) + 1;
+      seenOld.set(oldBase, m);
+      const oldKey = `${oldBase}|#${m}`;
       return {
         idx, date: r.date, kind: r.kind, amount: r.amount, key, id: "imp-" + hashKey(key),
+        oldKey: oldKey !== key ? oldKey : "", oldId: oldKey !== key ? "imp-" + hashKey(oldKey) : "",
         desc: r.refund ? ("返金 " + r.desc).trim() : r.desc,
         cat: guessCat(r.desc, r.kind, r.refund),
         include: true, shared: false, dup: false, similar: false, touched: false
@@ -1934,7 +1957,7 @@ import { firebaseConfig } from "./config.js";
     }
     for (const r of rows) {
       const ex = existing.get(ymOf(r.date)) || [];
-      if (ex.some((e) => e.id === r.id || e.importKey === r.key)) { r.dup = true; r.include = false; continue; }
+      if (ex.some((e) => e.id === r.id || e.importKey === r.key || (r.oldKey && (e.id === r.oldId || e.importKey === r.oldKey)))) { r.dup = true; r.include = false; continue; }
       if (ex.some((e) => !e.importKey && e.date === r.date && Math.round(Number(e.amount)) === r.amount && (e.kind === "in" ? "in" : "out") === r.kind)) {
         r.similar = true; r.include = false; continue;
       }
@@ -3037,13 +3060,56 @@ import { firebaseConfig } from "./config.js";
     subscribeMonth();
     refreshDebits();
   }
+  // ---------- 新しい版が届いたら、開いている画面も入れ替える（家事メモ v7・就活ノート v4 と同じしくみ） ----------
+  const UPD = { had: false, waiting: false, reloading: false, reg: null, last: 0 };
+  const UPD_EVERY = 30 * 60 * 1000;
+  function typingNow() {
+    const a = document.activeElement;
+    return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "checkbox" && a.type !== "radio" && a.type !== "button";
+  }
+  function reloadIfNewVersion() {
+    if (!UPD.waiting || UPD.reloading) return;
+    if (openName || typingNow() || I.busy || pendingWrites) return; // 書きかけ・取り込み中・送信中を消さない
+    UPD.reloading = true;
+    try { sessionStorage.setItem("futari-kakeibo-updated", "1"); } catch (e) { /* ignore */ }
+    location.reload();
+  }
+  function checkNewVersion(force) {
+    if (!UPD.reg || (!force && Date.now() - UPD.last < UPD_EVERY)) return;
+    UPD.last = Date.now();
+    UPD.reg.update().catch(() => { /* 圏外など */ });
+  }
+  function watchNewVersion() {
+    try {
+      if (sessionStorage.getItem("futari-kakeibo-updated")) {
+        sessionStorage.removeItem("futari-kakeibo-updated");
+        setTimeout(() => toast("新しい版に入れ替えました"), 400);
+      }
+    } catch (e) { /* ignore */ }
+    if (!("serviceWorker" in navigator)) return;
+    const sw = navigator.serviceWorker;
+    UPD.had = !!sw.controller;
+    UPD.last = Date.now();
+    sw.register("./sw.js").then((r) => { UPD.reg = r; }).catch(() => { /* なくても動く */ });
+    sw.addEventListener("controllerchange", () => {
+      if (!UPD.had) { UPD.had = true; return; }
+      UPD.waiting = true;
+      reloadIfNewVersion();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") return;
+      reloadIfNewVersion();
+      checkNewVersion(false);
+    });
+    document.addEventListener("focusout", () => { setTimeout(reloadIfNewVersion, 1500); }); // 入力を終えて少ししてから
+    setInterval(() => { if (document.visibilityState === "visible") checkNewVersion(false); }, 5 * 60 * 1000);
+  }
+
   async function init() {
     bind();
     render();
     updateNet();
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => { /* なくても動く */ });
-    }
+    watchNewVersion();
     // 動作確認用：テストのときだけ、見本のデータ置き場を使う
     const test = window.__KAKEIBO_TEST__;
     if (test) { startApp(trackDb(test.db), test.uid, test.email); return; }
