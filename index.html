@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f1f3f7">
+<meta name="theme-color" content="#121212">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ふたりの家計簿">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="KAKEIBO">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>ふたりの家計簿</title>
+<title>KAKEIBO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" crossorigin="anonymous" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&family=BIZ+UDPGothic:wght@400;700&display=swap" crossorigin="anonymous" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&family=BIZ+UDPGothic:wght@400;700&display=swap"></noscript>
 <style>
 :root {
   /* layout: one narrow phone column — sticky month header, summary → breakdown → daily list; input in a bottom sheet */
@@ -366,13 +367,198 @@ label.btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
 .netbar { padding: 10px 16px; background: #3B4552; color: #FFFFFF; font-size: 15px; font-weight: 700; line-height: 1.5; display: flex; gap: 8px; align-items: flex-start; }
 .netbar::before { content: "●"; color: #FFC857; flex: none; }
 .netbar-inner { max-width: 560px; margin: 0 auto; width: 100%; display: flex; gap: 8px; }
+
+/* ---------- KAKEIBO（Spotify のような黒と緑。黒だけ） ---------- */
+:root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+  --bg: #121212; --surface: #242424; --ink: #FFFFFF; --muted: #B3B3B3; --line: #333333;
+  --line-strong: #7C7C7C; --field: #2A2A2A; --seg-bg: #2A2A2A;
+  --accent: #1ED760; --accent-ink: #000000; --accent-soft: #16341F;
+  --p1: #1ED760; --p2: #FFA24C; --in: #1ED760; --shared: #FFA24C; --shared-soft: #3A2A12;
+  --danger: #FF7A7A; --warn-bg: #3A2A12; --warn-ink: #FFD08A; --shadow: 0 10px 28px rgba(0, 0, 0, .6);
+  --font-display: "Inter", "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-body: "Inter", "BIZ UDPGothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+  --radius: 10px;
+  --g: #1ED760; --c1: #1F1F1F; --c2: #2A2A2A;
+  color-scheme: dark;
+}
+body { font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+.num, .kw-num, .kt-num, .ke-amt input, .kb-amt { font-family: "Inter", "BIZ UDPGothic", sans-serif; font-feature-settings: "tnum"; letter-spacing: -.02em; }
+
+/* 上の帯 */
+header.top.kb-top { background: var(--bg); border-bottom: 0; }
+.kb-bar { max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: 8px; padding: 8px 12px 4px 16px; min-height: 60px; }
+.kb-me { width: 36px; height: 36px; border-radius: 50%; background: var(--g); color: #000; font-weight: 700; display: grid; place-items: center; flex: none; font-size: 16px; }
+.kb-month { display: flex; align-items: center; gap: 2px; }
+.kb-month > button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); font-size: 26px; line-height: 1; display: grid; place-items: center; }
+.kb-month > button:active { background: var(--c2); }
+.kb-month .month-mid { display: block; }
+#monthLabel { font-size: 18px; font-weight: 700; min-width: 4.6em; text-align: center; white-space: nowrap; }
+#btnThisMonth { min-height: 36px; height: 36px; padding: 0 14px; border-radius: 18px; border: 0; background: var(--c2); color: var(--ink); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.kb-grow { flex: 1; }
+.kb-gear { width: 44px; height: 44px; color: var(--ink); border-radius: 50%; }
+.kb-gear svg { width: 24px; height: 24px; }
+.kb-top.no-month .kb-month, .kb-top.no-month #btnThisMonth { display: none; }
+
+/* ページ */
+main { padding: 4px 0 180px; gap: 0; display: block; max-width: 560px; }
+main > .note { margin: 8px 16px; }
+main > .card.setup { margin: 8px 16px; }
+.kb-page { display: block; }
+.kb-title { font-size: 28px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; margin: 6px 16px 12px; text-wrap: balance; }
+.kb-h2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 22px 16px 10px; }
+.kb-h2 h2 { font-size: 22px; font-weight: 700; margin: 0; letter-spacing: -.01em; color: var(--ink); }
+.kb-h2 button { border: 0; background: none; color: var(--muted); font-size: 14px; font-weight: 700; min-height: 44px; padding: 0 2px 0 10px; }
+.kb-empty { margin: 0 16px; padding: 16px; border-radius: var(--radius); background: var(--c1); color: var(--muted); font-size: 15px; }
+
+/* まとめのカード（緑） */
+.kw { margin: 0 16px; border-radius: 12px; padding: 18px 18px 14px; background: linear-gradient(135deg, #1ED760 0%, #19C057 55%, #17A84A 100%); color: #000; box-shadow: 0 12px 30px rgba(0, 0, 0, .45); }
+.kw-lab { font-size: 15px; font-weight: 700; }
+.kw-num { font-size: 46px; font-weight: 800; line-height: 1.08; margin-top: 2px; overflow-wrap: anywhere; }
+.kw-note { font-size: 14px; font-weight: 700; margin-top: 6px; }
+.kw-bar { display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; margin-top: 14px; background: rgba(0, 0, 0, .2); }
+.kw-bar i { display: block; min-width: 3px; }
+.kw-row { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 14px; font-weight: 700; margin-top: 10px; }
+.kw-imp { width: 100%; display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 10px; min-height: 44px; border: 0; border-radius: 8px; background: rgba(0, 0, 0, .14); color: #000; font-size: 14px; font-weight: 700; text-align: left; }
+.kw-imp svg { width: 20px; height: 20px; flex: none; }
+.kw-imp span { flex: 1; min-width: 0; }
+.kw-imp .nw { flex: none; white-space: nowrap; }
+
+/* 費目のタイル */
+.kb-tiles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 0 16px; }
+.kb-tile { position: relative; overflow: hidden; height: 104px; border: 0; border-radius: 8px; padding: 12px; color: #fff; text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.kb-tile b { font-size: 16px; font-weight: 700; line-height: 1.3; position: relative; z-index: 1; }
+.kb-tile .kb-amt { font-size: 22px; font-weight: 800; position: relative; z-index: 1; }
+.kb-tile .gl { position: absolute; right: 14px; bottom: -20px; font-size: 76px; font-weight: 700; opacity: .25; transform: rotate(16deg); line-height: 1; pointer-events: none; }
+.kb-tile:active { filter: brightness(1.1); }
+
+/* 立て替えのカード */
+.kt { margin: 0 16px; border-radius: 10px; background: var(--c1); padding: 16px; }
+.kt-lab { font-size: 14px; font-weight: 700; color: var(--muted); }
+.kt-num { font-size: 36px; font-weight: 800; color: var(--g); line-height: 1.15; }
+.kt-num.zero { color: var(--ink); }
+.kt-sub { font-size: 14px; color: var(--muted); margin-top: 2px; }
+.kt-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.kb-btn { min-height: 48px; border-radius: 24px; font-weight: 700; font-size: 15px; padding: 6px 12px; border: 1.5px solid #7C7C7C; background: transparent; color: var(--ink); }
+.kb-btn.g { background: var(--g); border-color: var(--g); color: #000; }
+
+/* 記録の一覧 */
+.kb-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 6px; }
+.kb-chips::-webkit-scrollbar { display: none; }
+.kb-chip { flex: none; min-height: 44px; height: 44px; padding: 0 16px; border-radius: 22px; border: 0; background: var(--c2); color: var(--ink); font-size: 15px; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.kb-chip[aria-pressed="true"] { background: var(--g); color: #000; }
+.kb-day { display: flex; justify-content: space-between; gap: 10px; padding: 16px 16px 4px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.kb-rows { list-style: none; margin: 0; padding: 0; }
+.kb-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 16px; min-height: 64px; border: 0; background: transparent; color: var(--ink); text-align: left; }
+.kb-row:active { background: var(--c1); }
+.kb-row:disabled { opacity: 1; cursor: default; }
+.kb-ic { width: 48px; height: 48px; border-radius: 6px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 19px; flex: none; }
+.kb-row .mid { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.kb-row .mid b { font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kb-row .mid i { font-style: normal; font-size: 14px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+.kb-row .mid i.k { color: var(--shared); }
+.kb-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.kb-tag { font-size: 14px; font-weight: 700; line-height: 22px; padding: 0 7px; border-radius: 4px; background: #3A3A3A; color: var(--ink); white-space: nowrap; }
+.kb-tag.k { background: var(--shared); color: #000; }
+.kb-row .amt { font-size: 17px; font-weight: 700; white-space: nowrap; text-align: right; font-family: "Inter", sans-serif; font-feature-settings: "tnum"; }
+.kb-row .amt.in { color: var(--g); }
+
+/* 立て替えのページ・カードのページ */
+#tatePage { padding: 0 16px; display: grid; gap: 14px; }
+#tatePage .tk-sum { background: var(--c1); border-radius: 10px; padding: 16px; }
+#tatePage .tk-val, #tateBody .tk-val { color: var(--g); font-weight: 800; }
+#pageCard > .card { margin: 0 16px 12px; background: var(--c1); border: 0; }
+#pageCard .card h2 { font-size: 15px; color: var(--ink); font-weight: 700; }
+.kb-import { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 16px 14px; width: calc(100% - 32px); min-height: 52px; border: 0; border-radius: 26px; background: var(--g); color: #000; font-size: 17px; font-weight: 700; }
+.kb-import svg { width: 22px; height: 22px; }
+.debits { background: var(--c2); }
+
+/* 下のタブ */
+.kb-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: grid; grid-template-columns: repeat(4, 1fr); padding: 4px 6px calc(8px + env(safe-area-inset-bottom)); background: #121212; }
+.kb-nav::before { content: ""; position: absolute; left: 0; right: 0; top: -28px; height: 28px; background: linear-gradient(180deg, rgba(18, 18, 18, 0), #121212); pointer-events: none; }
+#login:not([hidden]) ~ .kb-nav, #login:not([hidden]) ~ #fab { display: none; }
+.kb-nav button { border: 0; background: none; color: var(--muted); min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; font-weight: 700; }
+.kb-nav button svg { width: 26px; height: 26px; }
+.kb-nav button[aria-current="page"] { color: var(--ink); }
+.kb-nav.hide { display: none; }
+
+/* ＋ 記録する */
+#fab { position: fixed; right: 16px; bottom: calc(86px + env(safe-area-inset-bottom)); left: auto; transform: none; z-index: 7; height: 56px; min-height: 56px; padding: 0 22px 0 18px; border-radius: 28px; border: 0; background: var(--g); color: #000; font-size: 17px; font-weight: 700; box-shadow: 0 8px 22px rgba(0, 0, 0, .55); display: inline-flex; align-items: center; gap: 6px; }
+
+/* シート */
+.sheet { background: #1C1C1C; }
+.sheet .card, .imp-step1-cov { background: var(--c2); }
+.btn-primary { background: var(--g); color: #000; border-color: var(--g); border-radius: 24px; }
+.btn-line { border-radius: 24px; }
+input[type="text"], input[type="email"], input[type="password"], input[type="date"], select, .sel { background: var(--field); color: var(--ink); border-color: var(--line-strong); }
+.amount input { background: transparent; }
+
+/* 記録する（金額・費目・数字のキー） */
+.ke-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }
+.ke-head h2 { text-align: center; font-size: 18px; }
+.ke-head .close-btn { color: var(--muted); font-weight: 700; }
+.ke-date input { min-height: 44px; height: 44px; border: 1.5px solid #7C7C7C !important; border-radius: 22px; background: var(--c2) !important; color: var(--g) !important; font-weight: 700; font-size: 15px; padding: 0 10px; width: 9.4em; }
+.ke-amt { display: flex; align-items: baseline; justify-content: center; gap: 4px; margin: 4px 0 2px; }
+.ke-amt .yen { font-size: 30px; font-weight: 700; color: var(--muted); }
+.ke-amt input { width: 1.6em; max-width: calc(100% - 40px); min-width: 0; border: 0 !important; border-bottom: 2px solid #7C7C7C !important; border-radius: 0; background: transparent !important; color: var(--ink) !important; font-size: 52px; font-weight: 800; text-align: center; padding: 0; min-height: 64px; caret-color: var(--g); }
+.ke-amt input::placeholder { color: #6E6E6E; }
+.ke-hint { text-align: center; font-size: 14px; color: var(--muted); margin: 0 0 6px; }
+.ke-cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ke-cat { min-height: 64px; border: 0; border-radius: 8px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 4px 2px; font-size: 14px; font-weight: 700; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.ke-cat .c { font-size: 20px; line-height: 1.1; }
+.ke-cat[aria-pressed="true"] { outline: 3px solid #fff; outline-offset: 2px; }
+.ke-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
+.ke-keys button { min-height: 52px; border: 0; border-radius: 8px; background: var(--c2); color: var(--ink); font-family: "Inter", sans-serif; font-size: 22px; font-weight: 700; }
+.ke-keys button:active { background: #3A3A3A; }
+.ke-keys svg { width: 26px; height: 26px; vertical-align: middle; }
+.ke-save { width: 100%; min-height: 54px; border-radius: 27px; font-size: 18px; }
+#entryForm { display: grid; gap: 12px; }
+.tate-toggle { border-radius: 10px; }
+@media (max-width: 359px) {
+  .kb-title { font-size: 24px; }
+  .kw-num { font-size: 38px; }
+  .ke-amt input { font-size: 44px; }
+  .ke-cats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #monthLabel { min-width: 4em; }
+  .kb-bar { padding-left: 10px; gap: 4px; }
+}
+
+/* ---------- v9：お店のロゴ・費目の線の絵・よく行く店 ---------- */
+.kb-logo { background: #fff !important; overflow: hidden; }
+.kb-logo img { width: 62%; height: 62%; object-fit: contain; display: block; }
+.kb-ic svg { width: 26px; height: 26px; }
+.kb-glyph { line-height: 1; }
+.kb-tile .gl { right: 16px; bottom: -10px; width: 66px; height: 66px; border-radius: 8px; display: grid; place-items: center; background: rgba(0, 0, 0, .24); color: #fff; opacity: 1; font-size: 34px; transform: rotate(22deg); box-shadow: 0 6px 14px rgba(0, 0, 0, .28); }
+.kb-tile .gl svg { width: 38px; height: 38px; }
+.ke-cat .c { display: grid; place-items: center; height: 26px; }
+.ke-cat .c svg { width: 24px; height: 24px; }
+.ke-shops { display: flex; flex-wrap: wrap; gap: 8px; }
+.ke-shop { min-height: 44px; max-width: 100%; display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px 5px 6px; border: 0; border-radius: 999px; background: #2A2A2A; color: #fff; font-size: 14px; font-weight: 700; text-align: left; }
+.ke-shop .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ke-shop[aria-pressed="true"] { background: #fff; color: #000; }
+.kb-sic { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff; font-size: 15px; font-weight: 700; }
+.kb-sic svg { width: 19px; height: 19px; }
+.kb-sic.kb-logo { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+.kb-bi { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; flex: none; color: #fff; font-size: 15px; font-weight: 700; background: #3A3A3A; }
+.kb-bic { width: 22px; height: 22px; border-radius: 6px; display: inline-grid; place-items: center; vertical-align: -5px; margin-right: 6px; color: #fff; font-size: 14px; font-weight: 700; background: #3A3A3A; }
+.cov-row, .acct-head { grid-template-columns: 32px minmax(0, 1fr) auto; }
+.debit-name { display: inline-block; }
+.logo-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.logo-item { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.logo-none { font-size: 14px; color: var(--muted); }
+.logo-txt { flex: 1; min-width: 0; display: grid; }
+.logo-txt b { font-size: 15px; overflow-wrap: anywhere; }
+.logo-txt small { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.logo-item .link-btn { min-height: 44px; min-width: 44px; padding: 0 8px; }
+.logo-auto { margin-top: 12px; }
+.logo-auto summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; font-size: 15px; }
+.logo-auto p { margin: 4px 0 0; font-size: 14px; color: var(--muted); line-height: 1.8; }
 </style>
 </head>
 <body>
 <div id="login" class="login" hidden>
   <form id="loginForm" class="login-card" novalidate>
     <img src="icon-192.png" alt="" class="login-icon">
-    <h1>ふたりの家計簿</h1>
+    <h1>KAKEIBO</h1>
     <p class="lead" id="loginLead">登録したメールアドレスとパスワードでログインしてください。</p>
     <div class="field" id="loginFields">
       <label class="lab" for="loginEmail">メールアドレス</label>
@@ -386,41 +572,24 @@ label.btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
   </form>
 </div>
 
-<header class="top">
+<header class="top kb-top" id="kbTop">
   <div class="netbar" id="netbar" role="status" aria-live="polite" hidden></div>
-  <div class="top-inner">
-    <div class="title-row">
-      <h1>ふたりの家計簿</h1>
-      <div class="top-actions">
-      <button id="btnImport" class="text-icon-btn" type="button" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-        明細の取り込み
-      </button>
-      <button id="btnSettings" class="icon-btn labeled" type="button" aria-label="設定">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-        <span class="icon-label" aria-hidden="true">設定</span>
-      </button>
-      </div>
-    </div>
-    <div class="month-nav">
+  <div class="kb-bar">
+    <span class="kb-me" id="kbMe" aria-hidden="true">り</span>
+    <div class="kb-month">
       <button id="prevMonth" type="button" aria-label="前の月">‹</button>
-      <div class="month-mid">
-        <div id="monthLabel" aria-live="polite">—</div>
-        <button id="btnThisMonth" type="button" hidden>今月へ</button>
-      </div>
+      <div class="month-mid"><div id="monthLabel" aria-live="polite">—</div></div>
       <button id="nextMonth" type="button" aria-label="次の月">›</button>
     </div>
-    <div class="seg" id="viewTabs" role="group" aria-label="表示する家計">
-      <button type="button" data-view="all" aria-pressed="true"><span class="dot both"></span><span class="nm">ふたり</span></button>
-      <button type="button" data-view="p1" aria-pressed="false"><span class="dot p1"></span><span class="nm">1人目</span></button>
-      <button type="button" data-view="p2" aria-pressed="false"><span class="dot p2"></span><span class="nm">2人目</span></button>
-    </div>
+    <button id="btnThisMonth" type="button" hidden>今月へ</button>
+    <span class="kb-grow"></span>
+    <button id="btnSettings" class="icon-btn kb-gear" type="button" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
+  <div class="seg" id="viewTabs" hidden></div>
 </header>
 
 <main>
   <div id="banner" class="note" role="status"></div>
-
   <section id="mePick" class="card setup me-pick" hidden>
     <h2>このスマホで記録するのは、どちらですか？</h2>
     <p>「＋ 記録する」を開いたとき、最初に選ばれる人になります。あとから設定で変えられます。</p>
@@ -429,7 +598,6 @@ label.btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
       <button type="button" data-me="p2" aria-pressed="false"><span class="dot p2"></span><span class="nm">2人目</span></button>
     </div>
   </section>
-
   <section id="setup" class="card setup" hidden>
     <h2>はじめに、ふたりの呼び名を決めてください</h2>
     <p>記録の「払った人」や表示の切り替えに使います。あとから設定で変えられます。</p>
@@ -443,44 +611,68 @@ label.btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
     </div>
     <button type="button" id="btnSetup" class="btn btn-primary">はじめる</button>
   </section>
-
-  <section class="card" id="summary" aria-label="この月の集計"></section>
-  <section class="card" id="tatekae" aria-label="立て替え" hidden></section>
-  <section class="card" id="money" aria-label="口座の残高と引き落とし予定" hidden></section>
-  <section class="card" id="coverage" aria-label="カード明細の取り込み状況" hidden></section>
-  <section class="card" id="breakdown" aria-label="支出の内訳"></section>
-  <div id="list" class="day-list" style="display:grid;gap:14px"></div>
+  <div class="kb-page" id="pageHome">
+    <h1 class="kb-title" id="homeTitle">—</h1>
+    <section id="summary" aria-label="この月の集計"></section>
+    <section id="breakdown" aria-label="費目ごとの支出"></section>
+    <section id="tatekae" aria-label="立て替え"></section>
+  </div>
+  <div class="kb-page" id="pageList" hidden>
+    <h1 class="kb-title" id="listTitle">記録</h1>
+    <div class="kb-chips" id="listFilter" role="group" aria-label="記録の絞り込み"></div>
+    <div id="list" class="day-list"></div>
+  </div>
+  <div class="kb-page" id="pageTate" hidden>
+    <h1 class="kb-title">立て替え</h1>
+    <div id="tatePage"></div>
+  </div>
+  <div class="kb-page" id="pageCard" hidden>
+    <h1 class="kb-title">カードと口座</h1>
+    <button id="btnImport" class="kb-import" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>明細を取り込む</button>
+    <section class="card" id="coverage" aria-label="カード明細の取り込み状況" hidden></section>
+    <section class="card" id="money" aria-label="口座の残高と引き落とし予定" hidden></section>
+  </div>
 </main>
 
-<button id="fab" type="button">＋ 記録する</button>
+<button id="fab" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>記録する</button>
+<nav class="kb-nav" id="kbNav" aria-label="画面の切り替え">
+  <button type="button" data-page="home"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 3 10.5V21h6.5v-6h5v6H21V10.5z"/></svg>ホーム</button>
+  <button type="button" data-page="list"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 5h16v2.4H4zM4 10.8h16v2.4H4zM4 16.6h10v2.4H4z"/></svg>記録</button>
+  <button type="button" data-page="tate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12l-3.5-3.5M20 17H8l3.5 3.5"/></svg>立て替え</button>
+  <button type="button" data-page="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></svg>カード</button>
+</nav>
+
 
 <div id="backdrop" class="backdrop"></div>
 
-<div class="sheet" id="entrySheet" role="dialog" aria-modal="true" aria-labelledby="entryTitle">
+<div class="sheet kb-entry" id="entrySheet" role="dialog" aria-modal="true" aria-labelledby="entryTitle">
   <div class="grab"></div>
-  <div class="sheet-head">
+  <div class="sheet-head ke-head">
+    <button type="button" class="close-btn" data-close>やめる</button>
     <h2 id="entryTitle">記録する</h2>
-    <button type="button" class="close-btn" data-close>閉じる</button>
+    <span class="ke-date"><label class="visually-hidden" for="fDate">日付</label><input type="date" id="fDate"></span>
   </div>
   <form id="entryForm" novalidate>
     <div class="seg two" id="fKind" role="group" aria-label="支出か収入か">
       <button type="button" data-kind="out" aria-pressed="true">支出</button>
       <button type="button" data-kind="in" aria-pressed="false">収入</button>
     </div>
-    <div class="field">
-      <label class="lab" for="fAmount">金額</label>
-      <div class="amount"><span class="yen">¥</span><input id="fAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" maxlength="14"></div>
+    <div>
+      <div class="ke-amt"><span class="yen" aria-hidden="true">¥</span><label class="visually-hidden" for="fAmount">金額</label><input id="fAmount" type="text" inputmode="none" autocomplete="off" placeholder="0" maxlength="14"></div>
+      <p class="ke-hint" id="fHint">カードで払った分は、明細の取り込みで入ります</p>
+    </div>
+    <div class="field" id="fShopsField" hidden>
+      <span class="lab" id="fShopsLab">よく行く店</span>
+      <div class="ke-shops" id="fShops" role="group" aria-labelledby="fShopsLab"></div>
     </div>
     <div class="field">
       <span class="lab" id="fCatLab">費目</span>
-      <div class="chips" id="fCats" role="group" aria-labelledby="fCatLab"></div>
+      <div class="ke-cats" id="fCats" role="group" aria-labelledby="fCatLab"></div>
     </div>
+    <div class="ke-keys" id="fKeys" role="group" aria-label="金額を入れる数字のキー"><button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button><button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button><button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button><button type="button" data-key="00">00</button><button type="button" data-key="0">0</button><button type="button" data-key="bs" aria-label="1文字消す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m17 9-6 6M11 9l6 6"/></svg></button></div>
     <div class="field">
-      <span class="lab" id="fPersonLab">払った人</span>
-      <div class="seg two" id="fPerson" role="group" aria-labelledby="fPersonLab">
-        <button type="button" data-person="p1" aria-pressed="true"><span class="dot p1"></span><span class="nm">1人目</span></button>
-        <button type="button" data-person="p2" aria-pressed="false"><span class="dot p2"></span><span class="nm">2人目</span></button>
-      </div>
+      <label class="lab" for="fMemo">メモ（なくてもよい）</label>
+      <input type="text" id="fMemo" maxlength="100" placeholder="例：スーパー玉出" autocomplete="off">
     </div>
     <div class="field" id="fTateField">
       <span class="lab">立て替え</span>
@@ -495,19 +687,15 @@ label.btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
         <p class="hint" id="fTateHint"></p>
       </div>
     </div>
-    <div class="field">
-      <label class="lab" for="fDate">日付</label>
-      <input type="date" id="fDate">
-    </div>
-    <div class="field">
-      <label class="lab" for="fMemo">メモ（なくてもOK）</label>
-      <input type="text" id="fMemo" maxlength="100" placeholder="例：スーパー玉出" autocomplete="off">
+    <div class="field" hidden>
+      <span class="lab" id="fPersonLab">払った人</span>
+      <div class="seg two" id="fPerson" role="group" aria-labelledby="fPersonLab">
+        <button type="button" data-person="p1" aria-pressed="true"><span class="dot p1"></span><span class="nm">1人目</span></button>
+        <button type="button" data-person="p2" aria-pressed="false"><span class="dot p2"></span><span class="nm">2人目</span></button>
+      </div>
     </div>
     <p class="form-error" id="formError" role="alert"></p>
-    <div class="actions">
-      <button type="button" class="btn btn-line" data-close>やめる</button>
-      <button type="submit" class="btn btn-primary" id="btnSave">保存する</button>
-    </div>
+    <button type="submit" class="btn btn-primary ke-save" id="btnSave">保存する</button>
     <button type="button" class="btn btn-danger" id="btnDelete" hidden>この記録を削除</button>
   </form>
 </div>
@@ -532,7 +720,7 @@ label.btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
       <button type="button" id="btnSaveNames" class="btn btn-line">呼び名を保存</button>
     </section>
 
-    <section class="set-section">
+    <section class="set-section" hidden>
       <h3>この端末で記録する人</h3>
       <p>「＋ 記録する」を開いたとき、最初に選ばれている人です。</p>
       <div class="seg two" id="meSeg" role="group" aria-label="この端末で記録する人">
@@ -558,6 +746,26 @@ label.btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
         <input type="text" id="addIn" maxlength="20" placeholder="費目を追加" aria-label="収入の費目を追加" autocomplete="off">
         <button type="button" class="btn btn-line" id="btnAddIn">追加</button>
       </div>
+    </section>
+
+    <section class="set-section" id="logoSection">
+      <h3>お店のロゴ</h3>
+      <p>記録の店名（メモやカードの明細）に、ここで入れた言葉が入っていると、記録の左にその店のロゴが出ます。よく使う大きな店は、最初から入っています。ロゴの絵は、Google のアイコン配信に、お店のサイトのアドレスだけを送って取ってきます。</p>
+      <ul class="logo-list" id="logoList"></ul>
+      <div class="field">
+        <label class="lab" for="logoWord">店名（明細やメモに入っている言葉）</label>
+        <input type="text" id="logoWord" maxlength="30" placeholder="例：スーパー万代" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="lab" for="logoSite">お店の公式サイトのアドレス</label>
+        <input type="text" id="logoSite" maxlength="200" placeholder="例：https://www.example.co.jp" autocomplete="off" inputmode="url" autocapitalize="off" spellcheck="false">
+      </div>
+      <p class="receipt-status" id="logoStatus" role="status"></p>
+      <button type="button" class="btn btn-line" id="btnAddLogo">ロゴを足す</button>
+      <details class="logo-auto">
+        <summary>最初から入っているお店（<span id="logoAutoN">0</span>）</summary>
+        <p id="logoAuto"></p>
+      </details>
     </section>
 
     <section class="set-section">
@@ -650,7 +858,7 @@ label.btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
         <span class="lab" id="impSrcLab">どの明細？</span>
         <div class="chips" id="impSource" role="group" aria-labelledby="impSrcLab"></div>
       </div>
-      <div class="field">
+      <div class="field" hidden>
         <span class="lab" id="impPersonLab">この明細は誰の分？</span>
         <div class="seg two" id="impPerson" role="group" aria-labelledby="impPersonLab">
           <button type="button" data-person="p1" aria-pressed="true"><span class="dot p1"></span><span class="nm">1人目</span></button>
@@ -724,7 +932,7 @@ label.btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
         <button type="button" class="btn btn-line" id="btnXNewCat">作る</button>
       </div>
     </div>
-    <div class="field">
+    <div class="field" hidden>
       <span class="lab" id="xPersonLab">払う人</span>
       <div class="seg two" id="xPerson" role="group" aria-labelledby="xPersonLab">
         <button type="button" data-person="p1" aria-pressed="true"><span class="dot p1"></span><span class="nm">1人目</span></button>
@@ -891,7 +1099,9 @@ import { firebaseConfig } from "./config.js";
     canWrite: true, isOwner: false,
     settings: clone(DEFAULTS), settingsLoaded: false, settingsExists: false,
     ym: ymOf(todayStr()),
-    view: ["all", "p1", "p2"].includes(lsGet("kakeibo.view")) ? lsGet("kakeibo.view") : "all",
+    view: "p1", // KAKEIBO：1人目の家計簿
+    page: ["list", "tate", "card"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home",
+    listFilter: "all", listCat: "",
     me: "p1",
     entries: [], loading: true, stale: false, error: "",
     unsub: null, loadTimer: null,
@@ -941,12 +1151,60 @@ import { firebaseConfig } from "./config.js";
       fixedId: typeof d.fixedId === "string" ? d.fixedId.slice(0, 100) : ""
     };
   }
+  // 費目の色（KAKEIBO：白い文字が読める濃さのタイルの色）
+  const TILE = { "食費": "#C2410C", "日用品": "#1E40AF", "住居費": "#4338CA", "水道光熱費": "#0F766E", "通信費": "#7E22CE", "交通費": "#92400E",
+    "医療費": "#BE123C", "衣服・美容": "#A21CAF", "交際費": "#0E7490", "趣味・娯楽": "#9D174D", "税・保険": "#3F6212", "その他": "#52525B",
+    "給料": "#15803D", "年金": "#166534", "手当・給付": "#0F766E", "事業収入": "#1D4ED8" };
+  const TILE_PAL = ["#C2410C", "#1E40AF", "#0F766E", "#7E22CE", "#BE123C", "#92400E", "#4338CA", "#A21CAF", "#0E7490", "#9D174D", "#3F6212", "#B45309"];
+  const GLYPH = { "水道光熱費": "光", "趣味・娯楽": "楽", "衣服・美容": "衣", "税・保険": "税", "手当・給付": "給" };
   function catColor(cat, kind) {
+    if (TILE[cat]) return TILE[cat];
     const list = kind === "in" ? S.settings.catsIn : S.settings.catsOut;
     let i = list.indexOf(cat);
     if (i < 0) { i = 0; for (const ch of cat) i = (i * 31 + ch.codePointAt(0)) >>> 0; }
-    const pal = kind === "in" ? IN_COLORS : CAT_COLORS;
-    return pal[i % pal.length];
+    return TILE_PAL[i % TILE_PAL.length];
+  }
+  function catGlyph(cat) { return GLYPH[cat] || (/送金/.test(cat) ? "送" : Array.from(String(cat || "他"))[0]); }
+  // 費目の線の絵（24×24。線の色は文字の色）。知らない費目は漢字1字のまま
+  const ICONS = {
+    "食費": [["path", "M3.5 11h17"], ["path", "M4.5 11a7.5 7 0 0 0 15 0"], ["path", "M9 20.5h6"], ["path", "M14 3.5 10.5 8.5"], ["path", "M19 4.5l-5 5"]],
+    "日用品": [["path", "M5 8.5h14l-1.2 11.5H6.2z"], ["path", "M9 8.5V7a3 3 0 0 1 6 0v1.5"]],
+    "住居費": [["path", "M3.5 11 12 4l8.5 7"], ["path", "M5.5 9.5V20h13V9.5"], ["path", "M10 20v-5.5h4V20"]],
+    "水道光熱費": [["path", "M9 18h6"], ["path", "M10 21h4"], ["path", "M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"]],
+    "通信費": [["rect", { x: 7, y: 2.5, width: 10, height: 19, rx: 2.5 }], ["path", "M11 18h2"]],
+    "交通費": [["rect", { x: 5, y: 3, width: 14, height: 14, rx: 3 }], ["path", "M5 10h14"], ["path", "M8.5 21l2-4"], ["path", "M15.5 21l-2-4"], ["path", "M8.5 13.5h.01"], ["path", "M15.5 13.5h.01"]],
+    "医療費": [["path", "M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"]],
+    "衣服・美容": [["path", "M8.5 4 3.5 7l2 4 2.5-1v10h8V10l2.5 1 2-4-5-3a3.5 3.5 0 0 1-7 0z"]],
+    "交際費": [["rect", { x: 4, y: 10, width: 16, height: 10.5, rx: 1 }], ["path", "M3 10h18"], ["path", "M12 10v10.5"], ["path", "M12 10c-1-3-5.5-4-5.5-1.5S12 10 12 10z"], ["path", "M12 10c1-3 5.5-4 5.5-1.5S12 10 12 10z"]],
+    "趣味・娯楽": [["path", "M9 18V5.5l11-2V16"], ["circle", { cx: 6.5, cy: 18, r: 2.5 }], ["circle", { cx: 17.5, cy: 16, r: 2.5 }]],
+    "税・保険": [["path", "M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"], ["path", "M8.5 12l2.5 2.5 4.5-4.5"]],
+    "その他": [["circle", { cx: 6, cy: 12, r: 1.3 }], ["circle", { cx: 12, cy: 12, r: 1.3 }], ["circle", { cx: 18, cy: 12, r: 1.3 }]],
+    "給料": [["path", "M4 7.5h14a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1z"], ["path", "M4 7.5 15 4.5v3"], ["path", "M15.5 13.5h4.5"]],
+    "年金": [["ellipse", { cx: 12, cy: 6, rx: 7, ry: 2.5 }], ["path", "M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"], ["path", "M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"], ["path", "M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"]],
+    "手当・給付": [["path", "M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"]],
+    "事業収入": [["rect", { x: 3, y: 7, width: 18, height: 13, rx: 2 }], ["path", "M9 7V5h6v2"], ["path", "M3 12.5h18"]],
+    "送金": [["path", "M21 3 3 10.5l7 3 3 7.5z"], ["path", "M10 13.5 21 3"]]
+  };
+  const SVGNS = "http://www.w3.org/2000/svg";
+  function iconFor(cat) { return ICONS[cat] || (/送金/.test(cat) ? ICONS["送金"] : null); }
+  // 費目の絵（なければ漢字1字の span）。size は px
+  function catIcon(cat, size) {
+    const parts = iconFor(cat);
+    if (!parts) return h("span", { class: "kb-glyph", "aria-hidden": "true" }, catGlyph(cat));
+    const svg = document.createElementNS(SVGNS, "svg");
+    for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: size, height: size, fill: "none", stroke: "currentColor", "stroke-width": "1.9", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false" })) svg.setAttribute(k, String(v));
+    for (const [tag, a] of parts) {
+      const el = document.createElementNS(SVGNS, tag);
+      if (typeof a === "string") el.setAttribute("d", a);
+      else for (const [k, v] of Object.entries(a)) el.setAttribute(k, String(v));
+      if (tag === "circle" && a.r < 2) el.setAttribute("fill", "currentColor");
+      svg.append(el);
+    }
+    return svg;
+  }
+  // 費目の色のタイルに絵（記録の一覧・よく行く店の左）
+  function catTile(cat, kind, cls) {
+    return h("span", { class: cls || "kb-ic", style: `background:${catColor(cat, kind)}`, "aria-hidden": "true" }, catIcon(cat, 26));
   }
 
   // ---------- 立て替え ----------
@@ -1263,7 +1521,7 @@ import { firebaseConfig } from "./config.js";
         setTate(snap.docs.map((d) => sanitizeTate(d.id, d.data())).filter(Boolean));
         S.tateLoaded = true;
         render();
-        if (openName === "tate") renderTateSheet();
+        renderTateSheet();
         if (openName === "back") renderBackForm();
       }, () => { S.tateLoaded = true; });
     } catch (e) { S.tateLoaded = true; }
@@ -1318,14 +1576,37 @@ import { firebaseConfig } from "./config.js";
   }
 
   // ---------- render ----------
+  // KAKEIBO：1人目の家計簿（2人目は立て替えの相手として出す）。ページは ホーム・記録・立て替え・カード
+  const PAGES = ["home", "list", "tate", "card"];
+  function monthShort(ym) {
+    const [y, m] = ym.split("-").map(Number);
+    return (y !== new Date().getFullYear() ? `${y}年` : "") + `${m}月`;
+  }
   function renderHeader() {
-    $("#monthLabel").textContent = ymLabel(S.ym);
+    $("#monthLabel").textContent = monthShort(S.ym);
     $("#btnThisMonth").hidden = S.ym === ymOf(todayStr());
-    for (const b of $$("#viewTabs button")) {
-      const v = b.dataset.view;
-      b.setAttribute("aria-pressed", String(v === S.view));
-      if (v !== "all") b.querySelector(".nm").textContent = pname(v);
+    $("#kbMe").textContent = Array.from(pname("p1"))[0] || "";
+    $("#kbTop").classList.toggle("no-month", S.page === "tate" || S.page === "card");
+    $("#homeTitle").textContent = `${pname(S.view)}の${monthShort(S.ym)}`;
+    $("#listTitle").textContent = `${monthShort(S.ym)}の記録`;
+    for (const p of PAGES) {
+      const el = $("#page" + p[0].toUpperCase() + p.slice(1));
+      if (el) el.hidden = S.page !== p;
     }
+    for (const b of $$("#kbNav button")) {
+      if (b.dataset.page === S.page) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    }
+  }
+  function setPage(p, opts) {
+    if (!PAGES.includes(p)) p = "home";
+    const changed = S.page !== p;
+    S.page = p;
+    if (opts && "cat" in opts) S.listCat = opts.cat;
+    if (opts && opts.filter) S.listFilter = opts.filter;
+    const hash = p === "home" ? "" : "#" + p;
+    if (location.hash !== hash) { try { history.replaceState(null, "", location.pathname + location.search + hash); } catch (e) { /* ignore */ } }
+    render();
+    if (changed) window.scrollTo(0, 0);
   }
 
   function renderBanner() {
@@ -1337,49 +1618,63 @@ import { firebaseConfig } from "./config.js";
   }
 
   function renderMePick() {
-    $("#mePick").hidden = S.meChosen || S.mode !== "online";
-    for (const b of $$("#mePickSeg button")) b.querySelector(".nm").textContent = pname(b.dataset.me);
+    $("#mePick").hidden = true; // KAKEIBO：記録するのは1人目
   }
   function renderSetup() {
     const show = S.mode === "online" && S.settingsLoaded && !S.settingsExists && S.canWrite;
     $("#setup").hidden = !show;
   }
 
+  // 表示中の家計で、立て替えた分・立て替えてもらった分
+  function splitSums(items) {
+    const gave = items.filter((it) => it.role === "split").reduce((s, it) => s + Math.min(it.t.amount, it.e.amount), 0);
+    const got = items.filter((it) => it.role === "covered").reduce((s, it) => s + it.amt, 0);
+    return { gave, got };
+  }
+  function cardStatusText() {
+    const list = SOURCES.filter((s) => ((S.imports[s.id] && S.imports[s.id].person) || s.person) === S.view);
+    if (!list.length) return "";
+    const short = (n) => (n === "楽天カード" ? "楽天" : n);
+    const parts = list.map((s) => {
+      const d = S.imports[s.id];
+      if (!d) return `${short(s.name)} まだ`;
+      const [, m, dd] = d.lastDate.split("-").map(Number);
+      return `${short(s.name)} ${m}/${dd}まで`;
+    });
+    return "カードの取り込み：" + parts.join("・");
+  }
   function renderSummary() {
     const root = $("#summary");
     root.replaceChildren();
     const items = itemsFor(S.view);
     const t = itemTotals(items);
-    const title = S.view === "all" ? `${ymLabel(S.ym)}　ふたりの合計` : `${ymLabel(S.ym)}　${pname(S.view)}の家計`;
-    root.append(
-      h("h2", null, title),
-      h("div", { class: "hero-lab" }, "支出"),
-      h("div", { class: "hero-val" }, yen(t.out)),
-      h("div", { class: "subkpis" },
-        h("div", null, h("div", { class: "lab" }, "収入"), h("div", { class: "val" }, yen(t.inc))),
-        h("div", null, h("div", { class: "lab" }, "収入 − 支出"), h("div", { class: "val" + (t.net > 0 ? " pos" : "") }, signed(t.net)))
-      )
+    const o = other(S.view);
+    const { gave, got } = splitSums(items);
+    const outs = items.filter((it) => it.e.kind === "out" && it.amt > 0);
+    const by = new Map();
+    for (const it of outs) by.set(it.e.cat, (by.get(it.e.cat) || 0) + it.amt);
+    const rows = [...by.entries()].sort((a, b) => b[1] - a[1]);
+    const card = h("div", { class: "kw" },
+      h("div", { class: "kw-lab" }, `${pname(S.view)}が使ったお金`),
+      h("div", { class: "kw-num" }, S.loading && !S.entries.length ? "—" : yen(t.out)),
+      gave ? h("div", { class: "kw-note" }, `${pname(o)}の分 ${yen(gave)} は立て替え（この金額に入れていません）`) : null,
+      got ? h("div", { class: "kw-note" }, `${pname(o)}が立て替えた ${yen(got)} を入れています`) : null,
+      rows.length ? h("div", { class: "kw-bar", role: "img", "aria-label": "費目ごとの支出の割合：" + rows.map(([c, v]) => `${c} ${yen(v)}`).join("、") },
+        rows.map(([c, v]) => h("i", { style: `flex:${v} 1 0;background:${catColor(c, "out")}` }))) : null,
+      t.inc ? h("div", { class: "kw-row" }, h("span", null, `収入 ${yen(t.inc)}`), h("span", null, `収入 − 支出 ${signed(t.net)}`)) : null
     );
-    if (S.view === "all") {
-      const people = h("div", { class: "people" });
-      for (const p of ["p1", "p2"]) {
-        const pt = itemTotals(itemsFor(p));
-        people.append(h("div", { class: "prow" },
-          h("span", { class: "who" }, h("span", { class: `dot ${p}` }), h("span", null, pname(p))),
-          h("span", { class: "num" }, h("small", null, "収入"), yen(pt.inc)),
-          h("span", { class: "num" }, h("small", null, "支出"), yen(pt.out))
-        ));
-      }
-      root.append(people);
-      if (items.some((it) => it.t)) root.append(h("p", { class: "tk-note" }, "ふたりの支出は、立て替えた分を、負担する人の支出に入れて数えています。"));
-    } else {
-      // この家計で、立て替えた分・立て替えてもらった分
-      const o = other(S.view);
-      const gave = items.filter((it) => it.role === "split").reduce((s, it) => s + Math.min(it.t.amount, it.e.amount), 0);
-      const got = items.filter((it) => it.role === "covered").reduce((s, it) => s + it.amt, 0);
-      if (gave) root.append(h("p", { class: "tk-note" }, `${pname(o)}の分として立て替えた ${yen(gave)} は、${pname(o)}の支出に入れています。`));
-      if (got) root.append(h("p", { class: "tk-note" }, `${pname(o)}が立て替えた ${yen(got)} を、この支出に入れています。`));
+    const st = cardStatusText();
+    if (st) {
+      const b = h("button", { type: "button", class: "kw-imp", onclick: () => setPage("card") });
+      b.insertAdjacentHTML("afterbegin", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg>');
+      const txt = h("span");
+      const [head, rest] = st.split("：");
+      txt.append(head + "：");
+      rest.split("・").forEach((part, i) => { if (i) txt.append("・"); txt.append(h("span", { class: "nw" }, part)); });
+      b.append(txt, h("span", { "aria-hidden": "true", style: "flex:none;font-size:20px" }, "›"));
+      card.append(b);
     }
+    root.append(card);
   }
 
   function tateSummaryEls() {
@@ -1407,67 +1702,96 @@ import { firebaseConfig } from "./config.js";
     return els;
   }
   function renderTate() {
-    const card = $("#tatekae");
-    if (S.mode === "connecting" || !S.tate.length) { card.hidden = true; card.replaceChildren(); return; }
-    card.hidden = false;
-    card.replaceChildren(
-      h("h2", null, "立て替え（これまでの分）"),
-      ...tateSummaryEls(),
-      h("div", { class: "tk-actions" },
-        S.canWrite ? h("button", { type: "button", class: "btn btn-line", onclick: () => openBack(null) }, "返したお金を記録") : null,
-        h("button", { type: "button", class: "btn btn-line", onclick: openTateSheet }, "くわしく見る")
+    const root = $("#tatekae");
+    if (S.mode === "connecting") { root.replaceChildren(); return; }
+    const b = tateBalance();
+    const c = b.creditor || "p1", d = other(c);
+    const lab = b.net === 0 ? "返す残りはありません" : `${pname(d)}から${pname(c)}へ返す残り`;
+    const has1 = b.tP1 + b.bP1 > 0, has2 = b.tP2 + b.bP2 > 0;
+    let sub = "";
+    if (has1 && has2) sub = "お互いの立て替えを差し引いた金額です";
+    else if (has1 || has2) { const p = has2 ? "p2" : "p1"; sub = `立て替えた ${yen(p === "p1" ? b.tP1 : b.tP2)}・返した ${yen(p === "p1" ? b.bP1 : b.bP2)}`; }
+    else sub = "支出を記録するときに「立て替え」を押すと入ります";
+    root.replaceChildren(
+      h("div", { class: "kb-h2" }, h("h2", null, "立て替え"), h("button", { type: "button", onclick: () => setPage("tate") }, "すべて表示 ›")),
+      h("div", { class: "kt" },
+        h("div", { class: "kt-lab" }, lab),
+        h("div", { class: "kt-num" + (b.net === 0 ? " zero" : "") }, yen(b.owed)),
+        h("div", { class: "kt-sub" }, sub),
+        h("div", { class: "kt-btns" },
+          S.canWrite ? h("button", { type: "button", class: "kb-btn", onclick: () => openBack(null) }, "返したお金を記録") : null,
+          h("button", { type: "button", class: "kb-btn", onclick: () => setPage("tate") }, "一覧を見る")
+        )
       )
     );
   }
 
   function renderBreakdown() {
     const root = $("#breakdown");
-    root.replaceChildren(h("h2", null, "支出の内訳"));
+    root.replaceChildren(h("div", { class: "kb-h2" }, h("h2", null, "費目"), h("button", { type: "button", onclick: () => setPage("list", { cat: "", filter: "all" }) }, "すべて表示 ›")));
     const outs = itemsFor(S.view).filter((it) => it.e.kind === "out" && it.amt > 0);
     const total = outs.reduce((a, it) => a + it.amt, 0);
     if (!total) {
-      root.append(h("p", { class: "muted" }, S.loading ? "読み込んでいます…" : "この月の支出はまだありません。"));
+      root.append(h("p", { class: "kb-empty" }, S.loading ? "読み込んでいます…" : "この月の支出はまだありません。右下の「＋ 記録する」から入れられます。"));
       return;
     }
     const by = new Map();
     for (const it of outs) by.set(it.e.cat, (by.get(it.e.cat) || 0) + it.amt);
     const rows = [...by.entries()].sort((a, b) => b[1] - a[1]);
-    const stack = h("div", { class: "stack", role: "img", "aria-label": "費目ごとの支出の割合" });
-    for (const [cat, v] of rows) stack.append(h("span", { style: `flex:${v} 1 0;background:${catColor(cat, "out")}`, title: `${cat} ${yen(v)}` }));
-    root.append(stack);
-    for (const [cat, v] of rows) {
-      const pct = Math.round((v / total) * 100);
-      root.append(h("div", { class: "brow" },
-        h("span", { class: "cdot", style: `background:${catColor(cat, "out")}` }),
-        h("span", { class: "nm" }, cat),
-        h("span", { class: "amt" }, yen(v)),
-        h("span", { class: "pct" }, (pct < 1 ? "<1" : pct) + "%")
-      ));
+    root.append(h("div", { class: "kb-tiles" }, rows.map(([cat, v]) => h("button", {
+      type: "button", class: "kb-tile", style: `background:${catColor(cat, "out")}`,
+      "aria-label": `${cat} ${yen(v)}（${Math.max(1, Math.round((v / total) * 100))}%）。押すと記録の一覧`,
+      onclick: () => setPage("list", { cat, filter: "all" })
+    }, h("b", null, cat), h("span", { class: "kb-amt" }, yen(v)), h("span", { class: "gl", "aria-hidden": "true" }, catIcon(cat, 40))))));
+  }
+
+  const LIST_FILTERS = [["all", "すべて"], ["hand", "手入力"], ["card", "カード"], ["tate", "立て替え"], ["in", "収入"]];
+  function listMatch(it) {
+    const e = it.e, f = S.listFilter;
+    if (S.listCat && (e.cat !== S.listCat || e.kind !== "out")) return false;
+    if (f === "hand") return !e.src;
+    if (f === "card") return !!e.src && e.src !== "fixed";
+    if (f === "tate") return !!it.t;
+    if (f === "in") return e.kind === "in";
+    return true;
+  }
+  function renderFilter() {
+    const root = $("#listFilter");
+    root.replaceChildren();
+    if (S.listCat) {
+      root.append(h("button", { type: "button", class: "kb-chip", "aria-pressed": "true", "aria-label": `${S.listCat}だけ表示中。押すと、すべての費目に戻す`,
+        onclick: () => { S.listCat = ""; render(); } }, S.listCat, h("span", { "aria-hidden": "true" }, "×")));
+    }
+    for (const [k, lb] of LIST_FILTERS) {
+      root.append(h("button", { type: "button", class: "kb-chip", "aria-pressed": String(S.listFilter === k), onclick: () => { S.listFilter = k; render(); } }, lb));
     }
   }
 
   function rowEl(it) {
     const { e, amt } = it;
-    const sub = tateSubText(it, S.view);
+    const o = other(e.person);
+    const sub = !it.t ? "" : it.role === "covered" ? `${pname(e.person)}が立て替え（${fmt(e.amount)}円のうち）`
+      : `払った ${fmt(e.amount)}円・うち${pname(o)}の分 ${fmt(it.t.amount)}円`;
     const sign = e.kind === "in" ? "+" : amt > 0 ? "−" : "";
+    const title = e.memo || e.cat;
+    const tags = [];
+    if (it.t) tags.push(h("span", { class: "kb-tag k" }, it.role === "covered" ? "立て替えてもらった" : "立て替え"));
+    if (e.src === "fixed") tags.push(h("span", { class: "kb-tag" }, "毎月"));
+    else if (e.src) tags.push(h("span", { class: "kb-tag" }, e.src === "bank" ? "口座" : "カード"));
     const btn = h("button", {
-      class: "row", type: "button",
+      class: "kb-row", type: "button",
       disabled: !S.canWrite,
-      "aria-label": `${dayLabel(e.date)} ${e.cat} ${e.kind === "in" ? "収入" : "支出"} ${yen(amt)} ${pname(e.person)}${sub ? " " + sub : ""}${e.memo ? " " + e.memo : ""}`,
+      "aria-label": `${dayLabel(e.date)} ${e.cat} ${e.kind === "in" ? "収入" : "支出"} ${yen(amt)}${sub ? " " + sub : ""}${e.memo ? " " + e.memo : ""}`,
       onclick: () => openEntry(e)
     },
-      h("span", { class: "cdot", style: `background:${catColor(e.cat, e.kind)}` }),
-      h("span", { class: "row-main" },
-        h("span", { class: "row-title" }, e.cat),
-        e.memo ? h("span", { class: "row-memo" }, e.memo) : null,
-        sub ? h("span", { class: "row-sub" }, sub) : null
+      entryIcon(e),
+      h("span", { class: "mid" },
+        h("b", null, title),
+        h("i", null, e.memo ? e.cat : (e.kind === "in" ? "収入" : "支出")),
+        sub ? h("i", { class: "k" }, sub) : null,
+        tags.length ? h("span", { class: "kb-tags" }, tags) : null
       ),
-      h("span", { class: "row-tags" },
-        h("span", { class: `pchip ${e.person}` }, pname(e.person)),
-        it.t ? h("span", { class: "pchip tate" }, "立て替え") : null,
-        e.src === "fixed" ? h("span", { class: "pchip fixed" }, "毎月") : null
-      ),
-      h("span", { class: `row-amt ${e.kind}` }, sign + fmt(amt))
+      h("span", { class: `amt ${e.kind}` }, sign + fmt(amt))
     );
     return h("li", null, btn);
   }
@@ -1475,14 +1799,12 @@ import { firebaseConfig } from "./config.js";
   function renderList() {
     const root = $("#list");
     root.replaceChildren();
-    const list = itemsFor(S.view);
+    renderFilter();
+    const all = itemsFor(S.view);
+    const list = all.filter(listMatch);
     if (!list.length) {
       if (S.loading) return;
-      const who = S.view === "all" ? "" : `${pname(S.view)}の`;
-      root.append(h("div", { class: "card empty" },
-        h("p", null, `${ymLabel(S.ym)}の${who}記録はまだありません。`),
-        S.canWrite ? h("p", null, "右下の「＋ 記録する」から入れてください。支出も収入も、入れた分だけここで集計されます。") : null
-      ));
+      root.append(h("p", { class: "kb-empty" }, all.length ? "この絞り込みに合う記録はありません。" : `${ymLabel(S.ym)}の記録はまだありません。右下の「＋ 記録する」から入れてください。`));
       return;
     }
     const byDay = new Map();
@@ -1493,14 +1815,11 @@ import { firebaseConfig } from "./config.js";
     }
     for (const [date, items] of byDay) {
       const t = itemTotals(items);
-      const sums = h("span", { class: "sums" },
-        t.out ? h("span", null, "支出 " + yen(t.out)) : null,
-        t.inc ? h("span", null, "収入 " + yen(t.inc)) : null
-      );
-      const ul = h("ul", { class: "rows" });
+      const ul = h("ul", { class: "kb-rows" });
       for (const it of items) ul.append(rowEl(it));
-      root.append(h("section", { class: "day-group", "aria-label": dayLabel(date) },
-        h("div", { class: "day-head" }, h("span", { class: "day" }, dayLabel(date)), sums),
+      root.append(h("section", { "aria-label": dayLabel(date) },
+        h("div", { class: "kb-day" }, h("span", null, dayLabel(date)),
+          h("span", null, [t.out ? "支出 " + yen(t.out) : "", t.inc ? "収入 " + yen(t.inc) : ""].filter(Boolean).join("　"))),
         ul
       ));
     }
@@ -1517,8 +1836,10 @@ import { firebaseConfig } from "./config.js";
     renderCoverage();
     renderBreakdown();
     renderList();
-    $("#fab").hidden = !S.canWrite || S.mode === "connecting";
-    $("#btnImport").hidden = !S.canWrite || S.mode === "connecting";
+    if (S.page === "tate") renderTateSheet();
+    const busy = !S.canWrite || S.mode === "connecting";
+    $("#fab").hidden = busy || S.page === "tate" || S.page === "card";
+    $("#btnImport").hidden = busy;
   }
 
   // ---------- sheets ----------
@@ -1557,22 +1878,40 @@ import { firebaseConfig } from "./config.js";
     wrap.replaceChildren();
     for (const c of list) {
       wrap.append(h("button", {
-        type: "button", class: "chip", "aria-pressed": String(c === F.cat),
+        type: "button", class: "ke-cat", "aria-pressed": String(c === F.cat), style: `background:${catColor(c, F.kind)}`,
         onclick: () => { F.cat = c; renderForm(); }
-      }, h("span", { class: "dot", style: `background:${catColor(c, F.kind)}` }), c));
+      }, h("span", { class: "c", "aria-hidden": "true" }, catIcon(c, 24)), c));
     }
     $("#fPersonLab").textContent = F.kind === "in" ? "受け取った人" : "払った人";
     for (const b of $$("#fPerson button")) {
       b.setAttribute("aria-pressed", String(b.dataset.person === F.person));
       b.querySelector(".nm").textContent = pname(b.dataset.person);
     }
+    $("#fHint").hidden = !!F.editing || F.kind !== "out";
+    renderShops();
     const o = pname(other(F.person));
     $("#fTateField").hidden = F.kind !== "out";
     $("#fTateOn").setAttribute("aria-pressed", String(F.tateOn));
     $("#fTateText").textContent = `${o}の分を立て替えた`;
     $("#fTateBox").hidden = !F.tateOn;
     $("#fTateAmtLab").textContent = `${o}の分`;
-    $("#fTateHint").textContent = `${o}の分は${o}の支出として数え、立て替えの「返す残り」に足します。`;
+    $("#fTateHint").textContent = `${o}の分は${pname(F.person)}の支出に入れず、立て替えの「返す残り」に足します。`;
+  }
+  // 数字のキー（金額）
+  function pressKey(k) {
+    const inp = $("#fAmount");
+    let s = String(inp.value || "").replace(/[^\d]/g, "");
+    if (k === "bs") s = s.slice(0, -1);
+    else if (s.length < 9) s = (s + k).replace(/^0+/, "");
+    if (s.length > 9) s = s.slice(0, 9);
+    inp.value = s ? fmt(Number(s)) : "";
+    fitAmount();
+    $("#formError").textContent = "";
+  }
+  // 金額の欄の幅を、入っている数字に合わせる（¥ と数字が離れないように）
+  function fitAmount() {
+    const inp = $("#fAmount");
+    inp.style.width = Math.max(1.6, String(inp.value || "0").length * 0.62 + 0.4) + "em";
   }
   function fillTate(half) {
     const a = parseAmount($("#fAmount").value);
@@ -1592,11 +1931,11 @@ import { firebaseConfig } from "./config.js";
     F.editing = e || null;
     F.kind = e ? e.kind : "out";
     F.cat = e ? e.cat : null;
-    F.person = e ? e.person : S.me;
+    F.person = e ? e.person : "p1";
     const t = e ? splitOf(e) : null;
     F.tateOn = !!t;
     $("#fTate").value = t ? String(t.amount) : "";
-    $("#fAmount").value = e ? String(e.amount) : "";
+    $("#fAmount").value = e ? fmt(e.amount) : ""; fitAmount();
     $("#fDate").value = e ? e.date : defaultDate();
     $("#fMemo").value = e ? e.memo : "";
     $("#entryTitle").textContent = e ? "記録を直す" : "記録する";
@@ -1606,6 +1945,7 @@ import { firebaseConfig } from "./config.js";
     resetDeleteBtn();
     renderForm();
     openSheet("entry");
+    if (!e) loadRecent();
     if (!e) setTimeout(() => { try { $("#fAmount").focus(); } catch (x) { /* ignore */ } }, 60);
   }
   async function submitEntry(ev) {
@@ -1684,6 +2024,7 @@ import { firebaseConfig } from "./config.js";
     $("#btnRestoreRun").hidden = true;
     for (const id of ["#n1", "#n2", "#btnSaveNames", "#addOut", "#btnAddOut", "#addIn", "#btnAddIn", "#btnAddFixed"]) $(id).disabled = !S.canWrite;
     renderFixedList();
+    renderLogoSettings();
     openSheet("settings");
   }
   async function saveNames(a, b) {
@@ -1911,6 +2252,224 @@ import { firebaseConfig } from "./config.js";
   const kanaKey = (t) => bigKana(toHalf(t).replace(/([ァ-ヶー])[-‐‑–—―−]/g, "$1ー"));
   const keyedRules = (rules) => rules.map(([re, cat]) => [new RegExp(kanaKey(re.source), re.flags), cat]);
   const RULES_OUT_K = keyedRules(RULES_OUT), RULES_IN_K = keyedRules(RULES_IN);
+
+  // ---------- お店のロゴ（KAKEIBO v9） ----------
+  // 店名（メモ・カードの明細）に言葉が入っていたら、その店のサイトのマークを出す。
+  // サイトは各社の公式サイトを検索で確かめたもの（2026年12月6日）。絵は Google のアイコン配信から、サイトのアドレスだけを送って取る。
+  const LOGO_RULES = [
+    [/楽天カード|ラクテンカード|RAKUTEN ?CARD/i, "www.rakuten-card.co.jp", "楽天カード"],
+    [/楽天モバイル|ラクテンモバイル|RAKUTEN ?MOBILE/i, "network.mobile.rakuten.co.jp", "楽天モバイル"],
+    [/楽天市場|ラクテンイチバ|RAKUTEN ?ICHIBA/i, "www.rakuten.co.jp", "楽天市場"],
+    [/^dカード|^D ?CARD/i, "dcard.docomo.ne.jp", "dカード"],
+    [/ドコモ|DOCOMO/i, "docomo.ne.jp", "ドコモ"],
+    [/^AU\b|KDDI|AUでんき|AU ?PAY/i, "www.au.com", "au"],
+    [/ソフトバンク|SOFTBANK/i, "www.softbank.jp", "ソフトバンク"],
+    [/AMAZON|アマゾン/i, "www.amazon.co.jp", "Amazon"],
+    [/セブン-?イレブン|7-?ELEVEN|SEVEN-?ELEVEN/i, "www.sej.co.jp", "セブン-イレブン"],
+    [/ローソン|LAWSON/i, "www.lawson.co.jp", "ローソン"],
+    [/ファミリーマート|FAMILY ?MART|ファミマ/i, "www.family.co.jp", "ファミリーマート"],
+    [/^ライフ(?!カード|ネット生命)|ライフコーポレーション|LIFE ?CORP/i, "www.lifecorp.jp", "ライフ"],
+    [/スーパー ?玉出|スーパー ?タマデ|^玉出(?!駅)|^タマデ/, "supertamade.co.jp", "スーパー玉出"],
+    [/業務スーパー|ギョウムスーパー/, "www.gyomusuper.jp", "業務スーパー"],
+    [/(^|[^ァ-ヶー])イオン|AEON/i, "www.aeon.com", "イオン"],
+    [/ダイソー|DAISO/i, "www.daiso-sangyo.co.jp", "ダイソー"],
+    [/セリア|SERIA/i, "www.seria-group.com", "セリア"],
+    [/ニトリ|NITORI/i, "www.nitori-net.jp", "ニトリ"],
+    [/無印|MUJI/i, "www.muji.com", "無印良品"],
+    [/マツモトキヨシ|マツキヨ|MATSUKIYO/i, "www.matsukiyo.co.jp", "マツモトキヨシ"],
+    [/ウエルシア|WELCIA/i, "store.welcia.co.jp", "ウエルシア"],
+    [/ユニクロ|UNIQLO/i, "www.uniqlo.com", "ユニクロ"],
+    [/ジーユー|^GU\b|GU ?ONLINE/i, "www.gu-global.com", "GU"],
+    [/吉野家|ヨシノヤ|YOSHINOYA/i, "www.yoshinoya.com", "吉野家"],
+    [/すき家|SUKIYA|^スキヤ(?!キ)/i, "www.sukiya.jp", "すき家"],
+    [/関西電力|カンサイデンリョク|KEPCO/i, "www.kepco.co.jp", "関西電力"],
+    [/大阪ガス|オオサカガス|OSAKA ?GAS|DAIGAS/i, "home.osakagas.co.jp", "大阪ガス"],
+    [/JR西日本|ジェイアール西日本|ICOCA|イコカ/i, "www.westjr.co.jp", "JR西日本"],
+    [/OSAKA ?METRO|大阪メトロ|オオサカメトロ|大阪市高速電気軌道/i, "subway.osakametro.co.jp", "Osaka Metro"],
+    [/阪急電鉄|阪急電車|ハンキュウデンテツ/, "www.hankyu.co.jp", "阪急電車"],
+    [/阪神電鉄|阪神電気鉄道|阪神電車|ハンシンデンテツ/, "www.hanshin.co.jp", "阪神電車"],
+    [/京阪電鉄|京阪電気鉄道|京阪電車|ケイハンデンテツ/, "www.keihan.co.jp", "京阪電車"],
+    [/NETFLIX|ネットフリックス/i, "www.netflix.com", "Netflix"],
+    [/SPOTIFY|スポティファイ/i, "www.spotify.com", "Spotify"],
+    [/APPLE ?COM|ITUNES|APPLE ?(ONE|MUSIC|STORE)|アップルストア/i, "www.apple.com", "Apple"],
+    [/ゆうちょ|ユウチョ|JP ?BANK/i, "www.jp-bank.japanpost.jp", "ゆうちょ銀行"],
+    [/三菱UFJ|ミツビシUFJ|MUFG/i, "direct.bk.mufg.jp", "三菱UFJ銀行"]
+  ];
+  const LOGO_RULES_K = LOGO_RULES.map(([re, host, name]) => [new RegExp(kanaKey(re.source), re.flags), host, name]);
+  const LOGO_NAMES = [...new Set(LOGO_RULES.map((r) => r[2]))];
+  const LOGO_HOST_RE = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+  S.logos = S.logos || [];
+  function logoHostFor(text) {
+    const t = String(text || "").trim();
+    if (!t) return "";
+    const key = kanaKey(t).toUpperCase();
+    for (const L of S.logos) if (L.key && key.includes(L.key)) return L.site;
+    for (const [re, host] of LOGO_RULES_K) if (re.test(key)) return host;
+    return "";
+  }
+  function logoUrl(host) { return "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(host) + "&sz=64"; }
+  // 白い台にロゴ。読めないとき・小さすぎる（16px の地球のマーク）ときは fallback() に替える
+  function logoBox(host, cls, fallback) {
+    const img = h("img", { src: logoUrl(host), alt: "", width: "64", height: "64", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" });
+    const box = h("span", { class: cls + " kb-logo", "aria-hidden": "true" }, img);
+    let done = false;
+    const fail = () => {
+      if (done) return;
+      done = true;
+      const fb = fallback();
+      if (box.parentNode) { box.replaceWith(fb); return; }
+      box.className = fb.getAttribute("class") || "";
+      box.setAttribute("style", fb.getAttribute("style") || "");
+      box.replaceChildren(...fb.childNodes);
+    };
+    img.addEventListener("error", fail);
+    img.addEventListener("load", () => { if (img.naturalWidth && img.naturalWidth < 20) fail(); });
+    return box;
+  }
+  function entryIcon(e) {
+    const host = logoHostFor(e.memo);
+    return host ? logoBox(host, "kb-ic", () => catTile(e.cat, e.kind)) : catTile(e.cat, e.kind);
+  }
+  // カードと銀行のマーク（カードと口座の画面）
+  function brandIcon(name, cls) {
+    cls = cls || "kb-bi";
+    const fb = () => h("span", { class: cls + " kb-brand-fb", "aria-hidden": "true" }, Array.from(String(name || "?"))[0]);
+    const host = logoHostFor(name);
+    return host ? logoBox(host, cls, fb) : fb();
+  }
+
+  // 自分で足したロゴ：settings/logos { map: { id: { word, site, updatedAt } } }
+  function cleanLogos(d) {
+    const m = d && d.map && typeof d.map === "object" ? d.map : {};
+    const out = [];
+    for (const [id, v] of Object.entries(m).slice(0, 200)) {
+      if (!v || typeof v !== "object") continue;
+      const word = typeof v.word === "string" ? v.word.trim().slice(0, 30) : "";
+      const site = typeof v.site === "string" ? v.site.trim().toLowerCase().slice(0, 120) : "";
+      if (!word || !LOGO_HOST_RE.test(site)) continue;
+      out.push({ id, word, site, key: kanaKey(word).toUpperCase(), at: Number(v.updatedAt) || 0 });
+    }
+    return out.sort((a, b) => a.at - b.at);
+  }
+  function subscribeLogos() {
+    try {
+      S.db.doc("settings/logos").onSnapshot((snap) => {
+        S.logos = snap.exists ? cleanLogos(snap.data()) : [];
+        render();
+        if (openName === "settings") renderLogoSettings();
+        if (openName === "entry") renderShops();
+      }, () => {});
+    } catch (e) { /* 読めなくても、最初から入っているロゴは出る */ }
+  }
+  let logosChain = Promise.resolve();
+  function writeLogos(list) {
+    const prev = S.logos;
+    S.logos = list;
+    render(); renderLogoSettings();
+    if (!S.db) return Promise.resolve();
+    const map = {};
+    for (const L of list) map[L.id] = { word: L.word, site: L.site, updatedAt: L.at };
+    const p = logosChain.then(() => withRetry(() => S.db.doc("settings/logos").set({ map })));
+    logosChain = p.catch(() => {});
+    return p.catch((e) => { S.logos = prev; render(); renderLogoSettings(); toast(writeErrorText(e)); throw e; });
+  }
+  // 「www.example.co.jp」「https://www.example.co.jp/shop/」など → www.example.co.jp
+  function parseSite(v) {
+    v = String(v || "").trim();
+    if (!v) return "";
+    if (!/^https?:\/\//i.test(v)) v = "https://" + v.replace(/^\/+/, "");
+    try {
+      const u = new URL(v);
+      if (!/^https?:$/.test(u.protocol)) return "";
+      const host = u.hostname.toLowerCase();
+      return LOGO_HOST_RE.test(host) ? host : "";
+    } catch (e) { return ""; }
+  }
+  function addLogo() {
+    const st = $("#logoStatus");
+    const word = $("#logoWord").value.trim().slice(0, 30);
+    const site = parseSite($("#logoSite").value);
+    if (!word) { st.textContent = "店名を入れてください。"; $("#logoWord").focus(); return; }
+    if (!site) { st.textContent = "お店のサイトのアドレスを入れてください（例：https://www.example.co.jp）。"; $("#logoSite").focus(); return; }
+    const key = kanaKey(word).toUpperCase();
+    const list = S.logos.filter((L) => L.key !== key);
+    if (list.length >= 200) { st.textContent = "これ以上は足せません。使わないものを消してください。"; return; }
+    list.push({ id: "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), word, site, key, at: Date.now() });
+    $("#logoWord").value = ""; $("#logoSite").value = "";
+    st.textContent = "";
+    writeLogos(list).then(() => { $("#logoStatus").textContent = `「${word}」のロゴを足しました。`; }, () => {});
+  }
+  function removeLogo(L) {
+    writeLogos(S.logos.filter((x) => x.id !== L.id)).then(() => { $("#logoStatus").textContent = `「${L.word}」のロゴを消しました。`; }, () => {});
+  }
+  function renderLogoSettings() {
+    const ul = $("#logoList");
+    if (!ul) return;
+    ul.replaceChildren();
+    if (!S.logos.length) ul.append(h("li", { class: "logo-none" }, "自分で足したロゴは、まだありません。"));
+    for (const L of S.logos) {
+      ul.append(h("li", { class: "logo-item" },
+        brandIconFor(L),
+        h("span", { class: "logo-txt" }, h("b", null, L.word), h("small", null, L.site)),
+        S.canWrite ? h("button", { type: "button", class: "link-btn", "aria-label": `${L.word}のロゴを消す`, onclick: () => removeLogo(L) }, "消す") : null
+      ));
+    }
+    $("#logoAutoN").textContent = String(LOGO_NAMES.length);
+    $("#logoAuto").textContent = LOGO_NAMES.join("・");
+    for (const id of ["#logoWord", "#logoSite", "#btnAddLogo"]) $(id).disabled = !S.canWrite;
+  }
+  function brandIconFor(L) {
+    return logoBox(L.site, "kb-bi", () => h("span", { class: "kb-bi kb-brand-fb", "aria-hidden": "true" }, Array.from(L.word)[0]));
+  }
+
+  // 「＋ 記録する」の よく行く店：手で入れた支出のメモから、回数の多い順に6つ
+  const RECENT = { key: "", list: [], loading: false };
+  async function loadRecent() {
+    const cur = todayStr().slice(0, 7);
+    if (RECENT.key === cur || RECENT.loading) return;
+    RECENT.loading = true;
+    const out = [];
+    for (const ym of [cur, shiftYm(cur, -1), shiftYm(cur, -2)]) {
+      try {
+        const rows = S.db ? (await S.db.collection(`months/${ym}/entries`).get()).docs.map((d) => [d.id, d.data()]) : (S.local[ym] || []).map((d) => [d.id, d]);
+        for (const [id, d] of rows) { const e = sanitizeEntry(id, d, ym); if (e) out.push(e); }
+      } catch (e) { /* 読めない月は飛ばす */ }
+    }
+    RECENT.list = out; RECENT.key = cur; RECENT.loading = false;
+    if (openName === "entry") renderShops();
+  }
+  function frequentShops() {
+    const all = new Map();
+    for (const e of RECENT.list.concat(S.entries)) all.set(e.ym + "/" + e.id, e);
+    const by = new Map();
+    for (const e of all.values()) {
+      if (e.kind !== "out" || e.src || e.person !== S.me) continue;
+      const name = String(e.memo || "").trim();
+      if (!name || name.length > 24) continue;
+      const g = by.get(name) || { name, n: 0, last: "", cat: e.cat };
+      g.n++;
+      if (e.date >= g.last) { g.last = e.date; g.cat = e.cat; }
+      by.set(name, g);
+    }
+    return [...by.values()].sort((a, b) => b.n - a.n || b.last.localeCompare(a.last)).slice(0, 6);
+  }
+  function renderShops() {
+    const field = $("#fShopsField"), root = $("#fShops");
+    if (!field) return;
+    const list = F.editing || F.kind !== "out" ? [] : frequentShops();
+    field.hidden = !list.length;
+    root.replaceChildren();
+    const cur = $("#fMemo").value.trim();
+    for (const g of list) {
+      const host = logoHostFor(g.name);
+      const icon = host ? logoBox(host, "kb-sic", () => catTile(g.cat, "out", "kb-sic")) : catTile(g.cat, "out", "kb-sic");
+      root.append(h("button", {
+        type: "button", class: "ke-shop", "aria-pressed": String(cur === g.name),
+        "aria-label": `${g.name}（${g.cat}）`,
+        onclick: () => { $("#fMemo").value = g.name; if (g.cat) F.cat = g.cat; renderForm(); }
+      }, icon, h("span", { class: "nm" }, g.name)));
+    }
+  }
   function guessCat(desc, kind, refund) {
     if (refund) return pickCat("その他", "in");
     const key = kanaKey(desc);
@@ -1973,7 +2532,7 @@ import { firebaseConfig } from "./config.js";
   function setImportSource(id) {
     I.sourceId = id;
     const src = SOURCES.find((s) => s.id === id);
-    if (src) I.person = src.person;
+    I.person = "p1";
   }
   function sourceById(id) { return SOURCES.find((s) => s.id === id) || null; }
   function updateImpCount() {
@@ -2027,7 +2586,7 @@ import { firebaseConfig } from "./config.js";
     $("#impSummary").textContent = parts.join("");
     const srcWrap = $("#impSource");
     srcWrap.replaceChildren();
-    for (const s of [...SOURCES, { id: "other", name: "その他" }]) {
+    for (const s of [...SOURCES.filter((x) => x.person === "p1"), { id: "other", name: "その他" }]) {
       srcWrap.append(h("button", {
         type: "button", class: "chip", "aria-pressed": String(I.sourceId === s.id), disabled: I.busy,
         onclick: () => { if (I.busy) return; setImportSource(s.id); renderImport(); }
@@ -2194,7 +2753,7 @@ import { firebaseConfig } from "./config.js";
       const c = coverageFor(src);
       const person = (S.imports[src.id] && S.imports[src.id].person) || src.person;
       return h("div", { class: "cov-row" },
-        h("span", { class: `dot ${person}` }),
+        brandIcon(src.name),
         h("span", { class: "cov-name" }, src.name),
         h("span", { class: `cov-chip ${c.state}` }, c.chip),
         h("span", { class: "cov-sub" }, c.sub),
@@ -2322,7 +2881,7 @@ import { firebaseConfig } from "./config.js";
       const b = S.accounts[a.id];
       const old = b && (Date.parse(today) - Date.parse(b.asOf)) / 86400000 > 31;
       const parts = [h("div", { class: "acct-head" },
-        h("span", { class: `dot ${a.person}` }),
+        brandIcon(a.name),
         h("span", { class: "acct-name" }, a.name, h("small", null, pname(a.person))),
         b ? h("span", { class: "acct-bal" }, yen(b.balance)) : h("span", { class: "acct-bal empty" }, "未入力"),
         h("span", { class: "acct-sub" },
@@ -2339,7 +2898,7 @@ import { firebaseConfig } from "./config.js";
           parts.push(h("div", { class: "debits" },
             h("span", { class: "debits-title" }, "これからの引き落とし"),
             infos.map((x) => h("div", { class: "debit" },
-              h("span", null, `${dayLabel(x.c.pay)}　${CARD_RULES[x.c.card].name}`),
+              h("span", { class: "debit-name" }, `${dayLabel(x.c.pay)}　`, brandIcon(CARD_RULES[x.c.card].name, "kb-bic"), CARD_RULES[x.c.card].name),
               h("span", { class: "amt" }, x.amountText),
               h("span", { class: "sub" }, x.sub)
             ))
@@ -2428,7 +2987,7 @@ import { firebaseConfig } from "./config.js";
       if (!armed) {
         orphanArm.id = t.id;
         clearTimeout(orphanArm.timer);
-        orphanArm.timer = setTimeout(() => { orphanArm.id = null; if (openName === "tate") renderTateSheet(); }, 4000);
+        orphanArm.timer = setTimeout(() => { orphanArm.id = null; renderTateSheet(); }, 4000);
         renderTateSheet();
         return;
       }
@@ -2446,8 +3005,7 @@ import { firebaseConfig } from "./config.js";
       orphan ? h("span", { class: "tk-sub warn" }, armed ? "もう一度押すと、この立て替えを消します" : "元の記録が見つかりません。押すと消せます") : null
     ));
   }
-  function renderTateSheet() {
-    const root = $("#tateBody");
+  function buildTate(root) {
     const parts = [h("div", { class: "tk-sum" }, tateSummaryEls())];
     if (S.canWrite) parts.push(h("button", { type: "button", class: "btn btn-primary", onclick: () => { closeSheet(); openBack(null, true); } }, "返したお金を記録"));
     parts.push(h("p", { class: "hint" }, "立て替えは、「＋ 記録する」で支出を入れるときに「立て替え」を押すと入ります。カードの明細から取り込んだ記録も、開いて「立て替え」を押せます。下の立て替えを押すと、元の記録が開きます。"));
@@ -2466,6 +3024,10 @@ import { firebaseConfig } from "./config.js";
       }
     }
     root.replaceChildren(...parts);
+  }
+  function renderTateSheet() {
+    buildTate($("#tateBody"));
+    if (S.page === "tate") buildTate($("#tatePage"));
   }
 
   const BK = { editing: null, payer: "p1", fromList: false };
@@ -2823,6 +3385,12 @@ import { firebaseConfig } from "./config.js";
 
   // ---------- bind ----------
   function bind() {
+    for (const b of $$("#kbNav button")) b.addEventListener("click", () => setPage(b.dataset.page));
+    for (const b of $$("#fKeys button")) b.addEventListener("click", () => pressKey(b.dataset.key));
+    $("#btnAddLogo").addEventListener("click", addLogo);
+    $("#logoSite").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); addLogo(); } });
+    $("#fMemo").addEventListener("input", renderShops);
+    window.addEventListener("hashchange", () => { const p = location.hash.slice(1) || "home"; if (p !== S.page) setPage(p); });
     $("#prevMonth").addEventListener("click", () => { S.ym = shiftYm(S.ym, -1); subscribeMonth(); });
     $("#nextMonth").addEventListener("click", () => { S.ym = shiftYm(S.ym, 1); subscribeMonth(); });
     $("#btnThisMonth").addEventListener("click", () => { S.ym = ymOf(todayStr()); subscribeMonth(); });
@@ -2845,7 +3413,8 @@ import { firebaseConfig } from "./config.js";
       });
     }
     for (const b of $$("#fPerson button")) b.addEventListener("click", () => { F.person = b.dataset.person; renderForm(); });
-    $("#fAmount").addEventListener("blur", (e) => { const n = parseAmount(e.target.value); if (n) e.target.value = String(n); });
+    $("#fAmount").addEventListener("blur", (e) => { const n = parseAmount(e.target.value); if (n) e.target.value = fmt(n); fitAmount(); });
+    $("#fAmount").addEventListener("input", fitAmount);
     $("#fTateOn").addEventListener("click", () => {
       F.tateOn = !F.tateOn;
       renderForm();
@@ -2933,7 +3502,7 @@ import { firebaseConfig } from "./config.js";
   }
 
   // ---------- バックアップ ----------
-  const BACKUP_PATH = /^(settings\/main|imports\/[\w.~:@+-]+|accounts\/[\w.~:@+-]+|fixed\/[\w.~:@+-]+|tatekae\/[\w.~:@+-]+|months\/\d{4}-\d{2}\/entries\/[\w.~:@+-]+)$/;
+  const BACKUP_PATH = /^(settings\/(?:main|logos)|imports\/[\w.~:@+-]+|accounts\/[\w.~:@+-]+|fixed\/[\w.~:@+-]+|tatekae\/[\w.~:@+-]+|months\/\d{4}-\d{2}\/entries\/[\w.~:@+-]+)$/;
   async function backupSave() {
     if (!S.db) return;
     const st = $("#backupStatus");
@@ -2942,6 +3511,8 @@ import { firebaseConfig } from "./config.js";
       const docs = {};
       const settings = await S.db.doc("settings/main").get();
       if (settings.exists) docs["settings/main"] = settings.data();
+      const logos = await S.db.doc("settings/logos").get();
+      if (logos.exists) docs["settings/logos"] = logos.data();
       for (const c of ["imports", "accounts", "fixed", "tatekae"]) {
         const q = await S.db.collection(c).get();
         for (const d of q.docs) docs[`${c}/${d.id}`] = d.data();
@@ -3049,10 +3620,11 @@ import { firebaseConfig } from "./config.js";
       if (d && (d.me === "p1" || d.me === "p2")) me = d.me;
     } catch (e) { /* 権限がないときは下の購読でわかる */ }
     S.meChosen = me === "p1" || me === "p2";
-    S.me = S.meChosen ? me : "p1";
+    S.me = "p1"; S.meChosen = true; // KAKEIBO：記録するのは1人目
     if (S.meChosen) lsSet("kakeibo.me", S.me);
     S.mode = "online";
     subscribeSettings();
+    subscribeLogos();
     subscribeImports();
     subscribeAccounts();
     subscribeFixed();

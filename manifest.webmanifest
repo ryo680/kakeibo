@@ -1,12 +1,12 @@
 {
-  "name": "ふたりの家計簿",
-  "short_name": "ふたりの家計簿",
+  "name": "KAKEIBO",
+  "short_name": "KAKEIBO",
   "lang": "ja",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f1f3f7",
-  "theme_color": "#f1f3f7",
+  "background_color": "#121212",
+  "theme_color": "#121212",
   "icons": [
     {
       "src": "icon-192.png",
