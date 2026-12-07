@@ -552,6 +552,26 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
 .logo-auto { margin-top: 12px; }
 .logo-auto summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; font-size: 15px; }
 .logo-auto p { margin: 4px 0 0; font-size: 14px; color: var(--muted); line-height: 1.8; }
+
+/* ---------- v10：交通費（乗ったもののロゴ・運賃のボタン） ---------- */
+.ke-ride { gap: 10px; }
+.ke-rides { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 4px; scroll-snap-type: x proximity; }
+.ke-rides::-webkit-scrollbar { display: none; }
+.ke-rides .ke-shop { flex: none; scroll-snap-align: start; }
+.ke-rbody { display: grid; gap: 10px; }
+.ke-fares { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 359px) { .ke-fares { gap: 6px; } .ke-fare .pay { font-size: 16px; } }
+.ke-fare { min-height: 60px; border: 0; border-radius: 10px; background: #2A2A2A; color: #fff; display: grid; place-items: center; align-content: center; gap: 1px; padding: 6px 2px; font-family: "Inter", "BIZ UDPGothic", sans-serif; }
+.ke-fare .was { font-size: 14px; color: #B3B3B3; font-weight: 500; }
+.ke-fare .pay { font-size: 18px; font-weight: 800; }
+.ke-fare[aria-pressed="true"] { background: var(--g); color: #000; }
+.ke-fare[aria-pressed="true"] .was { color: #0B3D1E; }
+.ke-fare.one { grid-column: 1 / -1; grid-auto-flow: column; gap: 10px; }
+.ke-rbase { display: flex; align-items: center; gap: 8px; }
+.ke-rbase label { font-size: 14px; color: var(--muted); font-weight: 500; flex: none; }
+.ke-rbase input { flex: 1; min-width: 0; min-height: 48px; font-size: 20px; font-weight: 700; }
+.ke-rsum { margin: 0; text-align: center; font-size: 15px; font-weight: 700; color: var(--ink); }
+.ke-rnote { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.6; }
 </style>
 </head>
 <body>
@@ -658,7 +678,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
       <button type="button" data-kind="in" aria-pressed="false">収入</button>
     </div>
     <div>
-      <div class="ke-amt"><span class="yen" aria-hidden="true">¥</span><label class="visually-hidden" for="fAmount">金額</label><input id="fAmount" type="text" inputmode="none" autocomplete="off" placeholder="0" maxlength="14"></div>
+      <div class="ke-amt"><span class="yen" aria-hidden="true">¥</span><label class="visually-hidden" for="fAmount">金額</label><input id="fAmount" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="0" maxlength="14"></div>
       <p class="ke-hint" id="fHint">カードで払った分は、明細の取り込みで入ります</p>
     </div>
     <div class="field" id="fShopsField" hidden>
@@ -669,7 +689,11 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
       <span class="lab" id="fCatLab">費目</span>
       <div class="ke-cats" id="fCats" role="group" aria-labelledby="fCatLab"></div>
     </div>
-    <div class="ke-keys" id="fKeys" role="group" aria-label="金額を入れる数字のキー"><button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button><button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button><button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button><button type="button" data-key="00">00</button><button type="button" data-key="0">0</button><button type="button" data-key="bs" aria-label="1文字消す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m17 9-6 6M11 9l6 6"/></svg></button></div>
+    <div class="field ke-ride" id="fRideField" hidden>
+      <span class="lab" id="fRideLab">乗ったもの</span>
+      <div class="ke-rides" id="fRides" role="group" aria-labelledby="fRideLab"></div>
+      <div class="ke-rbody" id="fRideBody"></div>
+    </div>
     <div class="field">
       <label class="lab" for="fMemo">メモ（なくてもよい）</label>
       <input type="text" id="fMemo" maxlength="100" placeholder="例：スーパー玉出" autocomplete="off">
@@ -1865,7 +1889,7 @@ import { firebaseConfig } from "./config.js";
   }
 
   // ---------- entry form ----------
-  const F = { kind: "out", cat: null, person: "p1", editing: null, tateOn: false };
+  const F = { kind: "out", cat: null, person: "p1", editing: null, tateOn: false, ride: null, rideAuto: "" };
   function defaultDate() {
     const t = todayStr();
     return ymOf(t) === S.ym ? t : `${S.ym}-01`;
@@ -1879,7 +1903,14 @@ import { firebaseConfig } from "./config.js";
     for (const c of list) {
       wrap.append(h("button", {
         type: "button", class: "ke-cat", "aria-pressed": String(c === F.cat), style: `background:${catColor(c, F.kind)}`,
-        onclick: () => { F.cat = c; renderForm(); }
+        onclick: () => {
+          F.cat = c; renderForm();
+          if (isRideCat(c) && F.kind === "out") {
+            const fld = $("#fRideField");
+            const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            if (fld && !fld.hidden && fld.scrollIntoView) setTimeout(() => { try { fld.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" }); } catch (x) { /* ignore */ } }, 30);
+          }
+        }
       }, h("span", { class: "c", "aria-hidden": "true" }, catIcon(c, 24)), c));
     }
     $("#fPersonLab").textContent = F.kind === "in" ? "受け取った人" : "払った人";
@@ -1889,6 +1920,7 @@ import { firebaseConfig } from "./config.js";
     }
     $("#fHint").hidden = !!F.editing || F.kind !== "out";
     renderShops();
+    renderRide();
     const o = pname(other(F.person));
     $("#fTateField").hidden = F.kind !== "out";
     $("#fTateOn").setAttribute("aria-pressed", String(F.tateOn));
@@ -1896,17 +1928,6 @@ import { firebaseConfig } from "./config.js";
     $("#fTateBox").hidden = !F.tateOn;
     $("#fTateAmtLab").textContent = `${o}の分`;
     $("#fTateHint").textContent = `${o}の分は${pname(F.person)}の支出に入れず、立て替えの「返す残り」に足します。`;
-  }
-  // 数字のキー（金額）
-  function pressKey(k) {
-    const inp = $("#fAmount");
-    let s = String(inp.value || "").replace(/[^\d]/g, "");
-    if (k === "bs") s = s.slice(0, -1);
-    else if (s.length < 9) s = (s + k).replace(/^0+/, "");
-    if (s.length > 9) s = s.slice(0, 9);
-    inp.value = s ? fmt(Number(s)) : "";
-    fitAmount();
-    $("#formError").textContent = "";
   }
   // 金額の欄の幅を、入っている数字に合わせる（¥ と数字が離れないように）
   function fitAmount() {
@@ -1934,6 +1955,8 @@ import { firebaseConfig } from "./config.js";
     F.person = e ? e.person : "p1";
     const t = e ? splitOf(e) : null;
     F.tateOn = !!t;
+    F.ride = e && isRideCat(e.cat) ? parseRideMemo(e.memo) : null;
+    F.rideAuto = F.ride ? e.memo : "";
     $("#fTate").value = t ? String(t.amount) : "";
     $("#fAmount").value = e ? fmt(e.amount) : ""; fitAmount();
     $("#fDate").value = e ? e.date : defaultDate();
@@ -1946,7 +1969,10 @@ import { firebaseConfig } from "./config.js";
     renderForm();
     openSheet("entry");
     if (!e) loadRecent();
-    if (!e) setTimeout(() => { try { $("#fAmount").focus(); } catch (x) { /* ignore */ } }, 60);
+    if (!e) {
+      try { $("#fAmount").focus({ preventScroll: true }); } catch (x) { /* ignore */ }
+      setTimeout(() => { try { if (document.activeElement !== $("#fAmount")) $("#fAmount").focus({ preventScroll: true }); } catch (x) { /* ignore */ } }, 80);
+    }
   }
   async function submitEntry(ev) {
     ev.preventDefault();
@@ -2286,6 +2312,10 @@ import { firebaseConfig } from "./config.js";
     [/大阪ガス|オオサカガス|OSAKA ?GAS|DAIGAS/i, "home.osakagas.co.jp", "大阪ガス"],
     [/JR西日本|ジェイアール西日本|ICOCA|イコカ/i, "www.westjr.co.jp", "JR西日本"],
     [/OSAKA ?METRO|大阪メトロ|オオサカメトロ|大阪市高速電気軌道/i, "subway.osakametro.co.jp", "Osaka Metro"],
+    [/大阪シティバス|シティバス|^市バス/, "citybus-osaka.co.jp", "大阪シティバス"],
+    [/北大阪急行|キタオオサカキュウコウ/, "www.kita-kyu.co.jp", "北大阪急行"],
+    [/近鉄電車|近畿日本鉄道|キンテツデンシャ/, "www.kintetsu.co.jp", "近鉄電車"],
+    [/南海電車|南海電鉄|南海電気鉄道|ナンカイデンテツ/, "www.nankai.co.jp", "南海電車"],
     [/阪急電鉄|阪急電車|ハンキュウデンテツ/, "www.hankyu.co.jp", "阪急電車"],
     [/阪神電鉄|阪神電気鉄道|阪神電車|ハンシンデンテツ/, "www.hanshin.co.jp", "阪神電車"],
     [/京阪電鉄|京阪電気鉄道|京阪電車|ケイハンデンテツ/, "www.keihan.co.jp", "京阪電車"],
@@ -2422,6 +2452,134 @@ import { firebaseConfig } from "./config.js";
     return logoBox(L.site, "kb-bi", () => h("span", { class: "kb-bi kb-brand-fb", "aria-hidden": "true" }, Array.from(L.word)[0]));
   }
 
+
+  // ---------- 交通費：乗ったもの（ロゴ）と運賃のボタン（KAKEIBO v10） ----------
+  // Osaka Metro・大阪シティバスは、大阪市の乗車料金割引証の運賃（公式の特別割引運賃の表。2026年12月7日に確かめたもの）。
+  // [区, ふつうの運賃, 割引の運賃]。ほかの会社は割引なしで、片道の運賃を入れる
+  const RIDES = [
+    { id: "metro", name: "Osaka Metro", short: "Metro", host: "subway.osakametro.co.jp", fares: [[1, 190, 100], [2, 240, 120], [3, 290, 150], [4, 340, 170], [5, 390, 200]] },
+    { id: "bus", name: "大阪シティバス", short: "市バス", host: "citybus-osaka.co.jp", fares: [[0, 210, 110]] },
+    { id: "jr", name: "JR西日本", short: "JR", host: "www.westjr.co.jp" },
+    { id: "hankyu", name: "阪急電車", short: "阪急", host: "www.hankyu.co.jp" },
+    { id: "hanshin", name: "阪神電車", short: "阪神", host: "www.hanshin.co.jp" },
+    { id: "keihan", name: "京阪電車", short: "京阪", host: "www.keihan.co.jp" },
+    { id: "kintetsu", name: "近鉄電車", short: "近鉄", host: "www.kintetsu.co.jp" },
+    { id: "nankai", name: "南海電車", short: "南海", host: "www.nankai.co.jp" },
+    { id: "kitakyu", name: "北大阪急行", short: "北急", host: "www.kita-kyu.co.jp" }
+  ];
+  const rideById = (id) => RIDES.find((r) => r.id === id) || null;
+  const isRideCat = (c) => typeof c === "string" && /交通/.test(c);
+  // F.ride = { id, fi（運賃のボタンの番号）, base（片道の運賃。割引なしの会社）, trips（1 か 2）, half（割引） }
+  function rideUnit(rd) {
+    const R = rd && rideById(rd.id);
+    if (!R) return 0;
+    if (R.fares) { const f = R.fares[rd.fi]; return f ? (rd.half ? f[2] : f[1]) : 0; }
+    return Number(rd.base) || 0;
+  }
+  function rideMemo(rd) {
+    const R = rideById(rd.id);
+    if (!R) return "";
+    const rt = rd.trips === 2 ? " 往復" : "";
+    if (R.fares) {
+      const f = R.fares[rd.fi];
+      if (!f) return "";
+      return (R.fares.length > 1 ? `${R.name} ${f[1]}円区間` : R.name) + rt + (rd.half ? "" : "（割引なし）");
+    }
+    const b = Number(rd.base) || 0;
+    if (!b) return R.name + rt;
+    return rd.trips === 2 ? `${R.name} 片道${b}円 往復` : `${R.name} ${b}円`;
+  }
+  // メモから戻す（よく行く店を押したとき・記録を直すとき）
+  function parseRideMemo(memo) {
+    const t = String(memo || "").trim();
+    const R = RIDES.slice().sort((a, b) => b.name.length - a.name.length).find((r) => t === r.name || t.startsWith(r.name + " ") || t.startsWith(r.name + "（"));
+    if (!R) return null;
+    const rest = t.slice(R.name.length);
+    const rd = { id: R.id, fi: null, base: null, trips: /往復/.test(rest) ? 2 : 1, half: !/割引なし/.test(rest) };
+    if (R.fares) {
+      if (R.fares.length === 1) rd.fi = 0;
+      else { const m = /(\d+)円区間/.exec(rest); const i = m ? R.fares.findIndex((f) => f[1] === Number(m[1])) : -1; rd.fi = i >= 0 ? i : null; }
+    } else {
+      const m = /(\d+)円/.exec(rest); rd.base = m ? Number(m[1]) : null;
+    }
+    return rd;
+  }
+  // 運賃から金額とメモを入れる（メモは、空か、前にここで入れたものか、乗りもののメモのときだけ書きかえる）
+  function applyRide() {
+    const rd = F.ride;
+    const unit = rideUnit(rd);
+    if (!unit) { renderRide(); return; }
+    const total = unit * (rd.trips === 2 ? 2 : 1);
+    $("#fAmount").value = fmt(total); fitAmount();
+    $("#formError").textContent = "";
+    const memo = rideMemo(rd), cur = $("#fMemo").value.trim();
+    if (memo && (!cur || cur === F.rideAuto || parseRideMemo(cur))) { $("#fMemo").value = memo; F.rideAuto = memo; }
+    renderRide();
+  }
+  function renderRide() {
+    const field = $("#fRideField");
+    if (!field) return;
+    const show = F.kind === "out" && isRideCat(F.cat);
+    field.hidden = !show;
+    if (!show) return;
+    const rd = F.ride;
+    const chips = $("#fRides");
+    const keepX = chips.scrollLeft;
+    chips.replaceChildren(...RIDES.map((R) => h("button", {
+      type: "button", class: "ke-shop", "aria-pressed": String(!!rd && rd.id === R.id), "aria-label": R.name,
+      onclick: () => {
+        const prev = F.ride;
+        F.ride = { id: R.id, fi: R.fares && R.fares.length === 1 ? 0 : null, base: null, trips: prev ? prev.trips : 1, half: true };
+        if (prev && prev.id === R.id) F.ride = Object.assign({}, prev);
+        applyRide();
+      }
+    }, logoBox(R.host, "kb-sic", () => h("span", { class: "kb-sic", style: "background:#3A3A3A", "aria-hidden": "true" }, Array.from(R.short)[0])), h("span", { class: "nm" }, R.short))));
+    chips.scrollLeft = keepX;
+    const body = $("#fRideBody");
+    body.replaceChildren();
+    const R = rd && rideById(rd.id);
+    if (!R) { body.append(h("p", { class: "ke-rnote" }, "乗ったものを選ぶと、運賃から金額を入れます。")); return; }
+    if (R.fares) {
+      const many = R.fares.length > 1;
+      body.append(h("div", { class: "ke-fares", role: "group", "aria-label": `${R.name}の運賃` }, R.fares.map((f, i) => h("button", {
+        type: "button", class: "ke-fare" + (many ? "" : " one"), "aria-pressed": String(rd.fi === i),
+        "aria-label": rd.half ? `${f[1]}円の区間、割引で${f[2]}円` : `${f[1]}円`,
+        onclick: () => { F.ride = Object.assign({}, F.ride, { fi: i }); applyRide(); }
+      }, rd.half ? [h("span", { class: "was" }, `${f[1]}円`), h("span", { class: "pay" }, `${f[2]}円`)] : h("span", { class: "pay" }, `${f[1]}円`)))));
+    } else {
+      const inp = h("input", { id: "fRideBase", type: "text", inputmode: "numeric", autocomplete: "off", maxlength: "6", placeholder: "例：220", value: rd.base ? String(rd.base) : "" });
+      inp.addEventListener("input", () => {
+        const n = Number(String(inp.value).normalize("NFKC").replace(/[^\d]/g, "").slice(0, 6)) || null;
+        F.ride = Object.assign({}, F.ride, { base: n });
+        if (n) applyRideQuiet(); else updateRideSum();
+      });
+      body.append(h("div", { class: "ke-rbase" }, h("label", { for: "fRideBase" }, "片道の運賃（円）"), inp));
+    }
+    body.append(h("div", { class: "seg two", role: "group", "aria-label": "片道か往復か" },
+      [[1, "片道"], [2, "往復"]].map(([n, lab]) => h("button", { type: "button", "aria-pressed": String(rd.trips === n), onclick: () => { F.ride = Object.assign({}, F.ride, { trips: n }); applyRide(); } }, lab))));
+    if (R.fares) body.append(h("button", {
+      type: "button", class: "tate-toggle", id: "fRideHalf", "aria-pressed": String(!!rd.half),
+      onclick: () => { F.ride = Object.assign({}, F.ride, { half: !F.ride.half }); applyRide(); }
+    }, h("span", { class: "box", "aria-hidden": "true" }), h("span", null, "半額（障がい者の割引）")));
+    body.append(h("p", { class: "ke-rsum", id: "fRideSum", "aria-live": "polite" }));
+    updateRideSum();
+  }
+  // 割引なしの会社で運賃を打っているときは、画面を作り直さずに金額だけ入れる（打っている欄が消えないように）
+  function applyRideQuiet() {
+    const rd = F.ride, unit = rideUnit(rd);
+    if (!unit) return;
+    $("#fAmount").value = fmt(unit * (rd.trips === 2 ? 2 : 1)); fitAmount();
+    const memo = rideMemo(rd), cur = $("#fMemo").value.trim();
+    if (memo && (!cur || cur === F.rideAuto || parseRideMemo(cur))) { $("#fMemo").value = memo; F.rideAuto = memo; }
+    updateRideSum();
+  }
+  function updateRideSum() {
+    const el = $("#fRideSum");
+    if (!el) return;
+    const rd = F.ride, unit = rideUnit(rd);
+    if (!unit) { el.textContent = rd && rideById(rd.id) && rideById(rd.id).fares ? "運賃のボタンを押してください" : "片道の運賃を入れてください"; return; }
+    el.textContent = rd.trips === 2 ? `${fmt(unit)}円 × 往復 ＝ ${fmt(unit * 2)}円` : `片道 ${fmt(unit)}円`;
+  }
   // 「＋ 記録する」の よく行く店：手で入れた支出のメモから、回数の多い順に6つ
   const RECENT = { key: "", list: [], loading: false };
   async function loadRecent() {
@@ -2466,7 +2624,12 @@ import { firebaseConfig } from "./config.js";
       root.append(h("button", {
         type: "button", class: "ke-shop", "aria-pressed": String(cur === g.name),
         "aria-label": `${g.name}（${g.cat}）`,
-        onclick: () => { $("#fMemo").value = g.name; if (g.cat) F.cat = g.cat; renderForm(); }
+        onclick: () => {
+          $("#fMemo").value = g.name; if (g.cat) F.cat = g.cat;
+          const rd = isRideCat(F.cat) ? parseRideMemo(g.name) : null;
+          if (rd) { F.ride = rd; F.rideAuto = g.name; renderForm(); applyRide(); return; }
+          renderForm();
+        }
       }, icon, h("span", { class: "nm" }, g.name)));
     }
   }
@@ -3386,7 +3549,6 @@ import { firebaseConfig } from "./config.js";
   // ---------- bind ----------
   function bind() {
     for (const b of $$("#kbNav button")) b.addEventListener("click", () => setPage(b.dataset.page));
-    for (const b of $$("#fKeys button")) b.addEventListener("click", () => pressKey(b.dataset.key));
     $("#btnAddLogo").addEventListener("click", addLogo);
     $("#logoSite").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); addLogo(); } });
     $("#fMemo").addEventListener("input", renderShops);
@@ -3414,7 +3576,17 @@ import { firebaseConfig } from "./config.js";
     }
     for (const b of $$("#fPerson button")) b.addEventListener("click", () => { F.person = b.dataset.person; renderForm(); });
     $("#fAmount").addEventListener("blur", (e) => { const n = parseAmount(e.target.value); if (n) e.target.value = fmt(n); fitAmount(); });
-    $("#fAmount").addEventListener("input", fitAmount);
+    const tidyAmount = (e) => {
+      if (e && e.isComposing) return;
+      const inp = $("#fAmount");
+      const d = String(inp.value || "").normalize("NFKC").replace(/[^\d]/g, "").replace(/^0+(?=\d)/, "").slice(0, 9);
+      const v = d ? fmt(Number(d)) : "";
+      if (inp.value !== v) inp.value = v;
+      fitAmount();
+      $("#formError").textContent = "";
+    };
+    $("#fAmount").addEventListener("input", tidyAmount);
+    $("#fAmount").addEventListener("compositionend", tidyAmount);
     $("#fTateOn").addEventListener("click", () => {
       F.tateOn = !F.tateOn;
       renderForm();
@@ -3528,6 +3700,24 @@ import { firebaseConfig } from "./config.js";
     }
   }
   let pendingRestore = null;
+  function mergeLogoDoc(cur, data) {
+    const map = {};
+    const cm = cur && cur.map && typeof cur.map === "object" ? cur.map : null;
+    if (cm) { for (const [id, v] of Object.entries(cm)) if (v && typeof v === "object") map[id] = v; }
+    else for (const L of S.logos) map[L.id] = { word: L.word, site: L.site, updatedAt: L.at };
+    const fm = data && data.map && typeof data.map === "object" ? data.map : {};
+    for (const [id, v] of Object.entries(fm)) {
+      if (!v || typeof v.word !== "string" || typeof v.site !== "string") continue;
+      const word = v.word.trim().slice(0, 30), site = v.site.trim().toLowerCase().slice(0, 120);
+      if (!word || !LOGO_HOST_RE.test(site)) continue;
+      const k = kanaKey(word).toUpperCase();
+      for (const [cid, cv] of Object.entries(map)) if (cid !== id && kanaKey(String((cv && cv.word) || "")).toUpperCase() === k) delete map[cid];
+      map[id] = { word, site, updatedAt: Number(v.updatedAt) || Date.now() };
+    }
+    const ids = Object.keys(map);
+    if (ids.length > 200) { ids.sort((a, b) => (Number(map[a].updatedAt) || 0) - (Number(map[b].updatedAt) || 0)); for (const id of ids.slice(0, ids.length - 200)) delete map[id]; }
+    return { map };
+  }
   async function restorePrepare(file) {
     const st = $("#backupStatus"), run = $("#btnRestoreRun");
     pendingRestore = null; run.hidden = true;
@@ -3544,7 +3734,10 @@ import { firebaseConfig } from "./config.js";
       if (!items.length) throw new Error("empty");
       const n = items.filter((x) => x.path.startsWith("months/")).length;
       pendingRestore = items;
-      st.textContent = `記録 ${n}件 と設定など ${items.length - n}件 が入っています。「戻す」を押すと家計簿に入れます。同じ記録はファイルの内容で上書きされます。`;
+      const lg = items.find((x) => x.path === "settings/logos");
+      const nLogo = lg && lg.data.map && typeof lg.data.map === "object" ? Object.keys(lg.data.map).length : 0;
+      if (items.length === 1 && lg) st.textContent = `お店のロゴ ${nLogo}件 が入っています。「戻す」を押すと、今のロゴに足します（同じ店名は入れ替わります。記録は変わりません）。`;
+      else st.textContent = `記録 ${n}件 と設定など ${items.length - n}件 が入っています。「戻す」を押すと家計簿に入れます。同じ記録はファイルの内容で上書きされます。` + (lg ? "お店のロゴは、今のロゴに足します。" : "");
       run.hidden = false;
     } catch (e) {
       st.textContent = "このファイルは読み込めませんでした。家計簿のバックアップファイル（.json）か確かめてください。";
@@ -3556,7 +3749,14 @@ import { firebaseConfig } from "./config.js";
     run.disabled = true;
     const total = pendingRestore.length;
     try {
-      await S.db.setMany(pendingRestore, (done) => { st.textContent = `戻しています… ${done} / ${total}`; });
+      const items = [];
+      for (const it of pendingRestore) {
+        if (it.path !== "settings/logos") { items.push(it); continue; }
+        let cur = null;
+        try { const snap = await S.db.doc("settings/logos").get(); cur = snap.exists ? snap.data() : { map: {} }; } catch (x) { cur = null; }
+        items.push({ path: it.path, data: mergeLogoDoc(cur, it.data) });
+      }
+      await S.db.setMany(items, (done) => { st.textContent = `戻しています… ${done} / ${total}`; });
       st.textContent = `${total}件を戻しました。`;
       run.hidden = true;
       pendingRestore = null;
