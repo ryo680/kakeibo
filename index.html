@@ -774,7 +774,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
 
     <section class="set-section" id="logoSection">
       <h3>お店のロゴ</h3>
-      <p>記録の店名（メモやカードの明細）に、ここで入れた言葉が入っていると、記録の左にその店のロゴが出ます。よく使う大きな店は、最初から入っています。ロゴの絵は、Google のアイコン配信に、お店のサイトのアドレスだけを送って取ってきます。</p>
+      <p>記録の店名（メモやカードの明細）に、ここで入れた言葉が入っていると、記録の左にその店のロゴが出ます。よく使う大きな店は、最初から入っています。ロゴの絵は、Google のアイコン配信に、お店のサイトのアドレスだけを送って取ってきます。Google から取れないときは、お店のサイトから直接取ります（そのお店のサイトには、この端末の通信元が伝わります。家計簿のアドレスは送りません）。店名を「収入」にしたロゴは、ほかのロゴが出ない収入の記録に出ます（入金先の銀行など）。</p>
       <ul class="logo-list" id="logoList"></ul>
       <div class="field">
         <label class="lab" for="logoWord">店名（明細やメモに入っている言葉）</label>
@@ -2295,7 +2295,7 @@ import { firebaseConfig } from "./config.js";
     [/ローソン|LAWSON/i, "www.lawson.co.jp", "ローソン"],
     [/ファミリーマート|FAMILY ?MART|ファミマ/i, "www.family.co.jp", "ファミリーマート"],
     [/^ライフ(?!カード|ネット生命)|ライフコーポレーション|LIFE ?CORP/i, "www.lifecorp.jp", "ライフ"],
-    [/スーパー ?玉出|スーパー ?タマデ|^玉出(?!駅)|^タマデ/, "supertamade.co.jp", "スーパー玉出"],
+    [/スーパー ?玉出|スーパー ?タマデ|^玉出(?!駅|[~〜～\-→>]|から|まで)|^タマデ(?!エキ|[~〜～\-→>])/, "supertamade.co.jp", "スーパー玉出"],  // 「玉出～本町」のような乗った区間はスーパーにしない（KAKEIBO v12）
     [/業務スーパー|ギョウムスーパー/, "www.gyomusuper.jp", "業務スーパー"],
     [/(^|[^ァ-ヶー])イオン|AEON/i, "www.aeon.com", "イオン"],
     [/ダイソー|DAISO/i, "www.daiso-sangyo.co.jp", "ダイソー"],
@@ -2329,18 +2329,48 @@ import { firebaseConfig } from "./config.js";
   const LOGO_NAMES = [...new Set(LOGO_RULES.map((r) => r[2]))];
   const LOGO_HOST_RE = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
   S.logos = S.logos || [];
+  // 店名を「収入」にした自分のロゴは、ほかのロゴが出ない収入の記録に使う（KAKEIBO v13）。メモの言葉としては使わない（「収入印紙」などに出ないように）
+  const INCOME_LOGO_KEY = kanaKey("収入").toUpperCase();
   function logoHostFor(text) {
     const t = String(text || "").trim();
     if (!t) return "";
     const key = kanaKey(t).toUpperCase();
-    for (const L of S.logos) if (L.key && key.includes(L.key)) return L.site;
+    for (const L of S.logos) if (L.key && L.key !== INCOME_LOGO_KEY && key.includes(L.key)) return L.site;
     for (const [re, host] of LOGO_RULES_K) if (re.test(key)) return host;
     return "";
   }
   function logoUrl(host) { return "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(host) + "&sz=64"; }
-  // 白い台にロゴ。読めないとき・小さすぎる（16px の地球のマーク）ときは fallback() に替える
+  // 白い台にロゴ。まず Google のアイコン配信から取る。読めないとき・小さすぎる（16px の地球のマーク）ときは、
+  // お店のサイトから直接マークを取る（apple-touch-icon.png → favicon.ico。KAKEIBO v14）。直接取ったものは本物のマークなので 16px でも使う。
+  // どれも取れなければ fallback() に替える。どの絵を使うかはお店ごとに1回だけ確かめて、開いている間おぼえておく
+  // （画面を描き直すたびに、取れない通信をくり返さないため）
+  const LOGO_SRC = new Map(), LOGO_PICK = new Map();
+  function logoSrcs(host) {
+    return [[logoUrl(host), 20], ["https://" + host + "/apple-touch-icon.png", 16], ["https://" + host + "/favicon.ico", 16]];
+  }
+  function pickLogoSrc(host) {
+    if (LOGO_PICK.has(host)) return LOGO_PICK.get(host);
+    const p = new Promise((resolve) => {
+      const srcs = logoSrcs(host);
+      let i = 0;
+      const im = new Image();
+      im.referrerPolicy = "no-referrer";
+      const next = () => { i += 1; if (i < srcs.length) im.src = srcs[i][0]; else resolve(""); };
+      im.onload = () => { if (im.naturalWidth && im.naturalWidth < srcs[i][1]) next(); else resolve(srcs[i][0]); };
+      im.onerror = next;
+      im.src = srcs[0][0];
+    });
+    LOGO_PICK.set(host, p);
+    p.then((src) => {
+      if (!src && navigator.onLine === false) { LOGO_PICK.delete(host); return; }   // 圏外で取れなかったときはおぼえない
+      LOGO_SRC.set(host, src);
+    });
+    return p;
+  }
   function logoBox(host, cls, fallback) {
-    const img = h("img", { src: logoUrl(host), alt: "", width: "64", height: "64", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" });
+    const known = LOGO_SRC.get(host);
+    if (known === "") return fallback();
+    const img = h("img", { alt: "", width: "64", height: "64", decoding: "async", referrerpolicy: "no-referrer" });
     const box = h("span", { class: cls + " kb-logo", "aria-hidden": "true" }, img);
     let done = false;
     const fail = () => {
@@ -2353,11 +2383,16 @@ import { firebaseConfig } from "./config.js";
       box.replaceChildren(...fb.childNodes);
     };
     img.addEventListener("error", fail);
-    img.addEventListener("load", () => { if (img.naturalWidth && img.naturalWidth < 20) fail(); });
+    if (known) img.src = known;
+    else pickLogoSrc(host).then((src) => { if (src) img.src = src; else fail(); });
     return box;
   }
+  function incomeLogoHost() {
+    for (const L of S.logos) if (L.key === INCOME_LOGO_KEY) return L.site;
+    return "";
+  }
   function entryIcon(e) {
-    const host = logoHostFor(e.memo);
+    const host = logoHostFor(e.memo) || (e.kind === "in" ? incomeLogoHost() : "");
     return host ? logoBox(host, "kb-ic", () => catTile(e.cat, e.kind)) : catTile(e.cat, e.kind);
   }
   // カードと銀行のマーク（カードと口座の画面）
