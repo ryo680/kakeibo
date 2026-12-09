@@ -572,6 +572,19 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
 .ke-rbase input { flex: 1; min-width: 0; min-height: 48px; font-size: 20px; font-weight: 700; }
 .ke-rsum { margin: 0; text-align: center; font-size: 15px; font-weight: 700; color: var(--ink); }
 .ke-rnote { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+/* ---------- v15：記録の画面からロゴを付ける ---------- */
+.ke-logo-row { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.ke-logo-ic { display: grid; flex: none; }
+.ke-logo-txt { flex: 1; min-width: 0; display: grid; color: var(--ink); }
+.ke-logo-txt b { font-size: 15px; overflow-wrap: anywhere; }
+.ke-logo-txt small { font-size: 14px; color: var(--muted); }
+.ke-logo-txt small:empty { display: none; }
+.ke-logo-row .link-btn { flex: none; min-height: 44px; min-width: 44px; padding: 0 4px; font-size: 15px; font-weight: 700; }
+.ke-logo-form { display: grid; gap: 8px; padding: 14px; border-radius: 12px; background: var(--c1); }
+.ke-logo-form .lab { font-size: 14px; color: var(--muted); font-weight: 500; }
+.ke-logo-form .hint { line-height: 1.6; }
+.ke-find { display: grid; place-items: center; text-decoration: none; color: var(--ink); text-align: center; }
 </style>
 </head>
 <body>
@@ -698,6 +711,26 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
       <label class="lab" for="fMemo">メモ（なくてもよい）</label>
       <input type="text" id="fMemo" maxlength="100" placeholder="例：スーパー玉出" autocomplete="off">
     </div>
+    <div class="field ke-logo" id="fLogoField" hidden>
+      <span class="lab">お店のロゴ</span>
+      <div class="ke-logo-row">
+        <span class="ke-logo-ic" id="fLogoIc"></span>
+        <span class="ke-logo-txt"><b id="fLogoName"></b><small id="fLogoSub"></small></span>
+        <button type="button" class="link-btn" id="fLogoBtn" aria-controls="fLogoForm" aria-expanded="false">ロゴを付ける</button>
+      </div>
+      <div class="ke-logo-form" id="fLogoForm" hidden>
+        <label class="lab" for="fLogoWord">店名（メモに入っている言葉）</label>
+        <input type="text" id="fLogoWord" maxlength="30" autocomplete="off" enterkeyhint="next">
+        <label class="lab" for="fLogoSite">お店の公式サイトのアドレス</label>
+        <input type="text" id="fLogoSite" maxlength="200" placeholder="例：https://www.example.co.jp" autocomplete="off" inputmode="url" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+        <p class="hint">「サイトを探す」で Google の検索が開きます。お店の公式サイトのアドレスをコピーして、ここに貼ってください。公式サイトがないお店は、食べログや EPARK のページでも付けられます。</p>
+        <div class="two-btns">
+          <a class="btn btn-line ke-find" id="fLogoFind" href="https://www.google.com/" target="_blank" rel="noopener noreferrer">サイトを探す</a>
+          <button type="button" class="btn btn-primary" id="fLogoAdd">ロゴを付ける</button>
+        </div>
+        <p class="receipt-status" id="fLogoStatus" role="status"></p>
+      </div>
+    </div>
     <div class="field" id="fTateField">
       <span class="lab">立て替え</span>
       <button type="button" class="tate-toggle" id="fTateOn" aria-pressed="false"><span class="box" aria-hidden="true"></span><span id="fTateText">2人目の分を立て替えた</span></button>
@@ -774,7 +807,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
 
     <section class="set-section" id="logoSection">
       <h3>お店のロゴ</h3>
-      <p>記録の店名（メモやカードの明細）に、ここで入れた言葉が入っていると、記録の左にその店のロゴが出ます。よく使う大きな店は、最初から入っています。ロゴの絵は、Google のアイコン配信に、お店のサイトのアドレスだけを送って取ってきます。Google から取れないときは、お店のサイトから直接取ります（そのお店のサイトには、この端末の通信元が伝わります。家計簿のアドレスは送りません）。店名を「収入」にしたロゴは、ほかのロゴが出ない収入の記録に出ます（入金先の銀行など）。</p>
+      <p>記録の店名（メモやカードの明細）に、ここで入れた言葉が入っていると、記録の左にその店のロゴが出ます。よく使う大きな店は、最初から入っています。ロゴの絵は、Google のアイコン配信に、お店のサイトのアドレスだけを送って取ってきます。Google から取れないときは、お店のサイトから直接取ります（そのお店のサイトには、この端末の通信元が伝わります。家計簿のアドレスは送りません）。店名を「収入」にしたロゴは、ほかのロゴが出ない収入の記録に出ます（入金先の銀行など）。記録を開いて、メモの下の「ロゴを付ける」からも足せます。</p>
       <ul class="logo-list" id="logoList"></ul>
       <div class="field">
         <label class="lab" for="logoWord">店名（明細やメモに入っている言葉）</label>
@@ -1921,6 +1954,7 @@ import { firebaseConfig } from "./config.js";
     $("#fHint").hidden = !!F.editing || F.kind !== "out";
     renderShops();
     renderRide();
+    renderMemoLogo();
     const o = pname(other(F.person));
     $("#fTateField").hidden = F.kind !== "out";
     $("#fTateOn").setAttribute("aria-pressed", String(F.tateOn));
@@ -1961,6 +1995,7 @@ import { firebaseConfig } from "./config.js";
     $("#fAmount").value = e ? fmt(e.amount) : ""; fitAmount();
     $("#fDate").value = e ? e.date : defaultDate();
     $("#fMemo").value = e ? e.memo : "";
+    LF.open = false; $("#fLogoForm").hidden = true; $("#fLogoBtn").setAttribute("aria-expanded", "false");
     $("#entryTitle").textContent = e ? "記録を直す" : "記録する";
     $("#btnDelete").hidden = !e;
     $("#formError").textContent = "";
@@ -2298,7 +2333,7 @@ import { firebaseConfig } from "./config.js";
     [/スーパー ?玉出|スーパー ?タマデ|^玉出(?!駅|[~〜～\-→>]|から|まで)|^タマデ(?!エキ|[~〜～\-→>])/, "supertamade.co.jp", "スーパー玉出"],  // 「玉出～本町」のような乗った区間はスーパーにしない（KAKEIBO v12）
     [/業務スーパー|ギョウムスーパー/, "www.gyomusuper.jp", "業務スーパー"],
     [/(^|[^ァ-ヶー])イオン|AEON/i, "www.aeon.com", "イオン"],
-    [/ダイソー|DAISO/i, "www.daiso-sangyo.co.jp", "ダイソー"],
+    [/ダイソー|DAISO/i, "jp.daisonet.com", "ダイソー"],   // www.daiso-sangyo.co.jp はマークが出なかったので、ダイソーネットストアのマークにした（KAKEIBO v15）
     [/セリア|SERIA/i, "www.seria-group.com", "セリア"],
     [/ニトリ|NITORI/i, "www.nitori-net.jp", "ニトリ"],
     [/無印|MUJI/i, "www.muji.com", "無印良品"],
@@ -2322,6 +2357,71 @@ import { firebaseConfig } from "./config.js";
     [/NETFLIX|ネットフリックス/i, "www.netflix.com", "Netflix"],
     [/SPOTIFY|スポティファイ/i, "www.spotify.com", "Spotify"],
     [/APPLE ?COM|ITUNES|APPLE ?(ONE|MUSIC|STORE)|アップルストア/i, "www.apple.com", "Apple"],
+    // ---- ここから KAKEIBO v15 で足した店（2026年12月9日に公式サイトを検索で確かめたもの。12/8 に確かめた店も、一般のチェーン店はここに入れた） ----
+    // スーパー・ドラッグストア・100円ショップ
+    [/万代|マンダイ|MANDAI/i, "www.mandai-net.co.jp", "万代"],
+    [/サンディ(?!スク)|SUNDI/i, "www.sundi.co.jp", "サンディ"],
+    [/関西スーパー|カンサイスーパー|KANSAI ?SUPER/i, "www.kansaisuper.jp", "関西スーパー"],
+    [/イズミヤ|IZUMIYA|デイリーカナート|まるとく市場/i, "www.izumiya.co.jp", "イズミヤ"],
+    [/ダイエー|DAIEI|マックスバリュ|MAXVALU/i, "www.daiei.co.jp", "ダイエー・マックスバリュ"],
+    [/ココカラ|COCOKARA/i, "www.cocokarafine.co.jp", "ココカラファイン"],
+    [/サンドラッグ|SUN ?DRUG/i, "cs.sundrug.co.jp", "サンドラッグ"],
+    [/ダイコクドラッグ|DAIKOKU ?DRUG/i, "daikokudrug.com", "ダイコクドラッグ"],
+    [/コクミン(?!ケンコウ|ネンキン|健康|年金)|KOKUMIN ?DRUG/i, "www.kokumin.co.jp", "コクミン"],
+    [/スギ薬局|スギヤッキョク|SUGI ?PHARMACY/i, "www.sugi-net.jp", "スギ薬局"],
+    [/キャンドゥ|CAN★DO|^CANDO/i, "www.cando-web.co.jp", "キャンドゥ"],
+    [/3COINS|スリーコインズ/i, "www.3coins.jp", "3COINS"],
+    [/ドン・?キホーテ|ドンキ(?!ー)|DON ?QUIJOTE/i, "www.donki.com", "ドン・キホーテ"],
+    // 飲食・カフェ・出前
+    [/マクドナルド|MCDONALD/i, "www.mcdonalds.co.jp", "マクドナルド"],
+    [/ミスタードーナツ|ミスド|MISTER ?DONUT/i, "www.misterdonut.jp", "ミスタードーナツ"],
+    [/スターバックス|スタバ|STARBUCKS/i, "www.starbucks.co.jp", "スターバックス"],
+    [/コメダ|KOMEDA/i, "www.komeda.co.jp", "コメダ珈琲店"],
+    [/ドトール|DOUTOR/i, "www.doutor.co.jp", "ドトール"],
+    [/モスバーガー|MOS ?BURGER/i, "www.mos.jp", "モスバーガー"],
+    [/ケンタッキー|KENTUCKY|^KFC/i, "www.kfc.co.jp", "ケンタッキー"],
+    [/松屋(?!町)|^マツヤ(?!マチ)|MATSUYA ?FOODS/i, "www.matsuyafoods.co.jp", "松屋"],
+    [/なか卯|^ナカウ(?!ラ)|NAKAU/i, "maps.nakau.co.jp", "なか卯"],
+    [/(^|[^ァ-ヶー])ガスト|GUSTO/i, "www.skylark.co.jp", "ガスト（すかいらーく）"],
+    [/サイゼリヤ|SAIZERIYA/i, "www.saizeriya.co.jp", "サイゼリヤ"],
+    [/スシロー|SUSHIRO/i, "www.akindo-sushiro.co.jp", "スシロー"],
+    [/くら寿司|クラズシ|KURA ?SUSHI/i, "www.kurasushi.co.jp", "くら寿司"],
+    [/餃子の王将|ギョウザノオウショウ|^王将/, "map.ohsho.co.jp", "餃子の王将"],
+    [/COCO ?壱|ココイチ|壱番屋|イチバンヤ/i, "www.ichibanya.co.jp", "CoCo壱番屋"],
+    [/丸亀製麺|マルガメセイメン|MARUGAME/i, "stores.marugame.com", "丸亀製麺"],
+    [/UBER ?\*? ?EATS|ウーバーイーツ/i, "www.ubereats.com", "Uber Eats"],
+    [/出前館|デマエカン|DEMAE-?CAN/i, "demae-can.com", "出前館"],
+    [/ロケットナウ|ROCKET ?NOW/i, "www.rocketnow.co.jp", "ロケットナウ"],
+    [/コカ・?コーラ|COCA-?COLA/i, "www.coca-cola.com", "コカ・コーラ"],
+    [/ダイドー|DYDO/i, "www.dydo.co.jp", "ダイドー"],
+    // ネット・サブスク・家電・本・服・お店
+    [/YOUTUBE|ユーチューブ/i, "www.youtube.com", "YouTube"],
+    [/NINTENDO|任天堂|ニンテンドー/i, "www.nintendo.com", "Nintendo"],
+    [/U-?NEXT|ユーネクスト/i, "video.unext.jp", "U-NEXT"],
+    [/DISNEY ?(\+|PLUS)|ディズニープラス/i, "www.disneyplus.com", "ディズニープラス"],
+    [/ANTHROPIC|CLAUDE\.AI/i, "www.anthropic.com", "Anthropic（Claude）"],
+    [/POVO|ポヴォ/i, "povo.jp", "povo"],
+    [/ヨドバシ|YODOBASHI/i, "www.yodobashi.com", "ヨドバシカメラ"],
+    [/ジョーシン|上新電機|JOSHIN/i, "joshinweb.jp", "ジョーシン"],
+    [/紀伊國屋|紀伊国屋|キノクニヤ|KINOKUNIYA/i, "kinokuniya.co.jp", "紀伊國屋書店"],
+    [/ジュンク堂|ジュンクドウ|JUNKUDO|丸善/i, "www.maruzenjunkudo.co.jp", "ジュンク堂・丸善"],
+    [/ブックオフ|BOOK ?OFF/i, "www.bookoff.co.jp", "ブックオフ"],
+    [/アニメイト|ANIMATE/i, "www.animate.co.jp", "アニメイト"],
+    [/しまむら|シマムラ|SHIMAMURA/i, "www.shimamura.gr.jp", "しまむら"],
+    [/ルクア|LUCUA/i, "www.lucua.jp", "ルクア"],
+    [/なんばCITY|ナンバシティ|NAMBA ?CITY/i, "nambacity.com", "なんばCITY"],
+    [/^SQ ?\*|^SQUARE(?! ?ENIX)/i, "squareup.com", "Square"],
+    [/^BASE\*/i, "thebase.com", "BASE"],
+    // 銀行・カード・電車バス・郵便
+    [/三井住友カード|ミツイスミトモカード|SMBC ?CARD/i, "www.smbc-card.com", "三井住友カード"],
+    [/三井住友(?!信託|海上|カード)|ミツイスミトモ(?!シンタク|カイジヨウ|カード)|SMBC(?! ?CARD|日興|ニツコウ| ?NIKKO)/i, "www.smbc.co.jp", "三井住友銀行"],
+    [/PAYPAY|ペイペイ/i, "paypay.ne.jp", "PayPay"],
+    [/阪堺|^ハンカイ|HANKAI/i, "www.hankai.co.jp", "阪堺電車"],
+    [/南海バス|ナンカイバス|NANKAI ?BUS/i, "www.nankaibus.jp", "南海バス"],
+    [/京阪バス|ケイハンバス|KEIHAN ?BUS/i, "www.keihanbus.jp", "京阪バス"],
+    [/大阪モノレール|オオサカモノレ|OSAKA ?MONORAIL/i, "www.osaka-monorail.co.jp", "大阪モノレール"],
+    [/郵便局|日本郵便|ユウビンキョク|ゆうパック|JAPAN ?POST/i, "www.post.japanpost.jp", "日本郵便"],
+    // ---- ここまで KAKEIBO v15 ----
     [/ゆうちょ|ユウチョ|JP ?BANK/i, "www.jp-bank.japanpost.jp", "ゆうちょ銀行"],
     [/三菱UFJ|ミツビシUFJ|MUFG/i, "direct.bk.mufg.jp", "三菱UFJ銀行"]
   ];
@@ -2331,13 +2431,24 @@ import { firebaseConfig } from "./config.js";
   S.logos = S.logos || [];
   // 店名を「収入」にした自分のロゴは、ほかのロゴが出ない収入の記録に使う（KAKEIBO v13）。メモの言葉としては使わない（「収入印紙」などに出ないように）
   const INCOME_LOGO_KEY = kanaKey("収入").toUpperCase();
-  function logoHostFor(text) {
+  // 記録の店名に合うロゴ。自分で足したロゴが先。自分のロゴが2つ以上合うときは、言葉の長いほう（同じ長さなら新しいほう）を使う
+  // （記録の画面の「ロゴを変える」で足したロゴが、前からある短い言葉のロゴに負けないように。KAKEIBO v15）
+  function logoMatchFor(text) {
     const t = String(text || "").trim();
-    if (!t) return "";
+    if (!t) return null;
     const key = kanaKey(t).toUpperCase();
-    for (const L of S.logos) if (L.key && L.key !== INCOME_LOGO_KEY && key.includes(L.key)) return L.site;
-    for (const [re, host] of LOGO_RULES_K) if (re.test(key)) return host;
-    return "";
+    let best = null;
+    for (const L of S.logos) {
+      if (!L.key || L.key === INCOME_LOGO_KEY || !key.includes(L.key)) continue;
+      if (!best || L.key.length > best.key.length || (L.key.length === best.key.length && L.at >= best.at)) best = L;
+    }
+    if (best) return { host: best.site, word: best.word, own: true };
+    for (const [re, host, name] of LOGO_RULES_K) if (re.test(key)) return { host, word: name, own: false };
+    return null;
+  }
+  function logoHostFor(text) {
+    const m = logoMatchFor(text);
+    return m ? m.host : "";
   }
   function logoUrl(host) { return "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(host) + "&sz=64"; }
   // 白い台にロゴ。まず Google のアイコン配信から取る。読めないとき・小さすぎる（16px の地球のマーク）ときは、
@@ -2450,19 +2561,83 @@ import { firebaseConfig } from "./config.js";
       return LOGO_HOST_RE.test(host) ? host : "";
     } catch (e) { return ""; }
   }
+  // 自分のロゴを1つ足す（同じ店名は入れ替え）。設定の「ロゴを足す」と、記録の画面の「ロゴを付ける」で使う
+  function putLogo(word, site) {
+    const key = kanaKey(word).toUpperCase();
+    const list = S.logos.filter((L) => L.key !== key);
+    if (list.length >= 200) return null;
+    list.push({ id: "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), word, site, key, at: Date.now() });
+    return writeLogos(list);
+  }
   function addLogo() {
     const st = $("#logoStatus");
     const word = $("#logoWord").value.trim().slice(0, 30);
     const site = parseSite($("#logoSite").value);
     if (!word) { st.textContent = "店名を入れてください。"; $("#logoWord").focus(); return; }
     if (!site) { st.textContent = "お店のサイトのアドレスを入れてください（例：https://www.example.co.jp）。"; $("#logoSite").focus(); return; }
-    const key = kanaKey(word).toUpperCase();
-    const list = S.logos.filter((L) => L.key !== key);
-    if (list.length >= 200) { st.textContent = "これ以上は足せません。使わないものを消してください。"; return; }
-    list.push({ id: "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), word, site, key, at: Date.now() });
+    const p = putLogo(word, site);
+    if (!p) { st.textContent = "これ以上は足せません。使わないものを消してください。"; return; }
     $("#logoWord").value = ""; $("#logoSite").value = "";
     st.textContent = "";
-    writeLogos(list).then(() => { $("#logoStatus").textContent = `「${word}」のロゴを足しました。`; }, () => {});
+    p.then(() => { $("#logoStatus").textContent = `「${word}」のロゴを足しました。`; }, () => {});
+  }
+
+  // ---------- 記録の画面から、お店のロゴを付ける（KAKEIBO v15） ----------
+  // メモの下に、いま出るロゴを見せる。ロゴがない・違うときは、その場で公式サイトのアドレスを貼って付けられる
+  const LF = { open: false };
+  // ロゴの言葉の案：メモから「/NFC」「/カード」「_三井住友」「利用国US」や、空白のあとの支店名を外す
+  function logoWordFrom(memo) {
+    let t = toHalf(memo).trim().split(/[\/_]/)[0].replace(/利用国\w*$/, "").replace(/\*+$/, "").trim();
+    const parts = t.split(/\s+/).filter(Boolean);
+    if (parts.length > 1 && Array.from(parts[0]).length >= 2) t = parts[0];
+    return t.slice(0, 30);
+  }
+  function renderMemoLogo() {
+    const field = $("#fLogoField");
+    if (!field) return;
+    const memo = $("#fMemo").value.trim();
+    field.hidden = !memo || !S.canWrite;
+    if (field.hidden) { if (LF.open) setLogoForm(false); return; }
+    const m = logoMatchFor(memo);
+    const inc = !m && F.kind === "in" ? incomeLogoHost() : "";
+    const host = m ? m.host : inc;
+    const fb = () => catTile(F.cat || "その他", F.kind, "kb-sic");
+    $("#fLogoIc").replaceChildren(host ? logoBox(host, "kb-sic", fb) : fb());
+    $("#fLogoName").textContent = m ? m.word : inc ? "収入のロゴ" : "ロゴはまだありません";
+    $("#fLogoSub").textContent = m ? (m.own ? "自分で付けたロゴ" : "最初から入っているロゴ") : inc ? "設定 › お店のロゴの「収入」" : "";
+    $("#fLogoBtn").textContent = LF.open ? "閉じる" : host ? "ロゴを変える" : "ロゴを付ける";
+    if (LF.open) updateLogoFind();
+  }
+  function setLogoForm(open) {
+    LF.open = !!open;
+    const box = $("#fLogoForm");
+    if (!box) return;
+    box.hidden = !LF.open;
+    $("#fLogoBtn").setAttribute("aria-expanded", String(LF.open));
+    if (LF.open) {
+      $("#fLogoWord").value = logoWordFrom($("#fMemo").value);
+      $("#fLogoSite").value = "";
+      $("#fLogoStatus").textContent = "";
+    }
+    renderMemoLogo();
+  }
+  function updateLogoFind() {
+    const w = $("#fLogoWord").value.trim() || logoWordFrom($("#fMemo").value);
+    $("#fLogoFind").href = "https://www.google.com/search?q=" + encodeURIComponent(w + " 公式サイト");
+  }
+  function addLogoFromEntry() {
+    const st = $("#fLogoStatus");
+    const word = $("#fLogoWord").value.trim().slice(0, 30);
+    const site = parseSite($("#fLogoSite").value);
+    if (!word) { st.textContent = "店名を入れてください。"; $("#fLogoWord").focus(); return; }
+    if (!kanaKey($("#fMemo").value).toUpperCase().includes(kanaKey(word).toUpperCase())) {
+      st.textContent = "メモに入っている言葉にしてください（メモに入っていない言葉だと、この記録にロゴが出ません）。"; $("#fLogoWord").focus(); return;
+    }
+    if (!site) { st.textContent = "お店の公式サイトのアドレスを貼ってください（例：https://www.example.co.jp）。"; $("#fLogoSite").focus(); return; }
+    const p = putLogo(word, site);
+    if (!p) { st.textContent = "これ以上は足せません。設定 › お店のロゴで、使わないものを消してください。"; return; }
+    st.textContent = "";
+    p.then(() => { setLogoForm(false); toast(`「${word}」のロゴを付けました`); }, () => {});
   }
   function removeLogo(L) {
     writeLogos(S.logos.filter((x) => x.id !== L.id)).then(() => { $("#logoStatus").textContent = `「${L.word}」のロゴを消しました。`; }, () => {});
@@ -2549,7 +2724,7 @@ import { firebaseConfig } from "./config.js";
     $("#formError").textContent = "";
     const memo = rideMemo(rd), cur = $("#fMemo").value.trim();
     if (memo && (!cur || cur === F.rideAuto || parseRideMemo(cur))) { $("#fMemo").value = memo; F.rideAuto = memo; }
-    renderRide();
+    renderRide(); renderMemoLogo();
   }
   function renderRide() {
     const field = $("#fRideField");
@@ -2606,7 +2781,7 @@ import { firebaseConfig } from "./config.js";
     $("#fAmount").value = fmt(unit * (rd.trips === 2 ? 2 : 1)); fitAmount();
     const memo = rideMemo(rd), cur = $("#fMemo").value.trim();
     if (memo && (!cur || cur === F.rideAuto || parseRideMemo(cur))) { $("#fMemo").value = memo; F.rideAuto = memo; }
-    updateRideSum();
+    updateRideSum(); renderMemoLogo();
   }
   function updateRideSum() {
     const el = $("#fRideSum");
@@ -3586,7 +3761,13 @@ import { firebaseConfig } from "./config.js";
     for (const b of $$("#kbNav button")) b.addEventListener("click", () => setPage(b.dataset.page));
     $("#btnAddLogo").addEventListener("click", addLogo);
     $("#logoSite").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); addLogo(); } });
-    $("#fMemo").addEventListener("input", renderShops);
+    $("#fMemo").addEventListener("input", () => { renderShops(); renderMemoLogo(); });
+    $("#fLogoBtn").addEventListener("click", () => setLogoForm(!LF.open));
+    $("#fLogoAdd").addEventListener("click", addLogoFromEntry);
+    $("#fLogoWord").addEventListener("input", updateLogoFind);
+    for (const id of ["#fLogoWord", "#fLogoSite"]) {
+      $(id).addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); if (id === "#fLogoWord") $("#fLogoSite").focus(); else addLogoFromEntry(); } });
+    }
     window.addEventListener("hashchange", () => { const p = location.hash.slice(1) || "home"; if (p !== S.page) setPage(p); });
     $("#prevMonth").addEventListener("click", () => { S.ym = shiftYm(S.ym, -1); subscribeMonth(); });
     $("#nextMonth").addEventListener("click", () => { S.ym = shiftYm(S.ym, 1); subscribeMonth(); });
