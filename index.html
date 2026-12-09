@@ -430,6 +430,20 @@ main > .card.setup { margin: 8px 16px; }
 .kb-tile .kb-amt { font-size: 22px; font-weight: 800; position: relative; z-index: 1; }
 .kb-tile .gl { position: absolute; right: 14px; bottom: -20px; font-size: 76px; font-weight: 700; opacity: .25; transform: rotate(16deg); line-height: 1; pointer-events: none; }
 .kb-tile:active { filter: brightness(1.1); }
+/* v16：費目のタイルの絵を、その費目でいちばん使ったお店のロゴに（Spotify のジャンルのタイルのように傾ける） */
+.kb-tart { position: absolute; right: -8px; bottom: -14px; width: 70px; height: 70px; border-radius: 8px; transform: rotate(20deg); box-shadow: 0 4px 14px rgba(0, 0, 0, .35); display: grid; place-items: center; pointer-events: none; }
+.kb-tart img { width: 64%; height: 64%; object-fit: contain; display: block; }
+/* v16：よく使ったお店（ホーム）。Spotify の「最近再生した」のように、横にスクロールするカード */
+.ks-row { display: flex; gap: 12px; overflow-x: auto; padding: 0 16px 4px; scroll-snap-type: x mandatory; scroll-padding: 0 16px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.ks-row::-webkit-scrollbar { display: none; }
+.ks { flex: none; width: 136px; display: grid; gap: 8px; align-content: start; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; scroll-snap-align: start; }
+.ks:active { opacity: .8; }
+.ks-art { width: 136px; height: 136px; border-radius: 8px; display: grid; place-items: center; color: #fff; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
+.ks-art svg { width: 52px; height: 52px; }
+.ks-art.kb-logo img { width: 56%; height: 56%; }
+.ks-txt { min-width: 0; display: grid; gap: 2px; }
+.ks-txt b { font-size: 15px; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.ks-txt small { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* 立て替えのカード */
 .kt { margin: 0 16px; border-radius: 10px; background: var(--c1); padding: 16px; }
@@ -446,6 +460,13 @@ main > .card.setup { margin: 8px 16px; }
 .kb-chips::-webkit-scrollbar { display: none; }
 .kb-chip { flex: none; min-height: 44px; height: 44px; padding: 0 16px; border-radius: 22px; border: 0; background: var(--c2); color: var(--ink); font-size: 15px; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
 .kb-chip[aria-pressed="true"] { background: var(--g); color: #000; }
+/* v16：記録を探す */
+.kb-search { position: relative; margin: 0 16px 10px; }
+.kb-search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: var(--muted); pointer-events: none; }
+.kb-search input { width: 100%; min-height: 46px; padding: 0 14px 0 44px; border-radius: 23px; border: 1.5px solid transparent; background: var(--c2); color: var(--ink); font-size: 16px; box-sizing: border-box; }
+.kb-search input::placeholder { color: var(--muted); }
+.kb-search input:focus { outline: none; border-color: var(--g); }
+.kb-sres { margin: 0; padding: 6px 16px 0; font-size: 14px; font-weight: 700; color: var(--muted); }
 .kb-day { display: flex; justify-content: space-between; gap: 10px; padding: 16px 16px 4px; font-size: 14px; font-weight: 700; color: var(--muted); }
 .kb-rows { list-style: none; margin: 0; padding: 0; }
 .kb-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 16px; min-height: 64px; border: 0; background: transparent; color: var(--ink); text-align: left; }
@@ -552,6 +573,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
 .logo-auto { margin-top: 12px; }
 .logo-auto summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; font-size: 15px; }
 .logo-auto p { margin: 4px 0 0; font-size: 14px; color: var(--muted); line-height: 1.8; }
+.logo-auto .logo-tidy { margin: 4px 0 12px; width: 100%; }
 
 /* ---------- v10：交通費（乗ったもののロゴ・運賃のボタン） ---------- */
 .ke-ride { gap: 10px; }
@@ -647,11 +669,16 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
   <div class="kb-page" id="pageHome">
     <h1 class="kb-title" id="homeTitle">—</h1>
     <section id="summary" aria-label="この月の集計"></section>
+    <section id="topShops" aria-label="よく使ったお店"></section>
     <section id="breakdown" aria-label="費目ごとの支出"></section>
     <section id="tatekae" aria-label="立て替え"></section>
   </div>
   <div class="kb-page" id="pageList" hidden>
     <h1 class="kb-title" id="listTitle">記録</h1>
+    <div class="kb-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+      <input type="search" id="listSearch" placeholder="店名やメモで探す（すべての月）" aria-label="店名やメモで探す（すべての月）" autocomplete="off" enterkeyhint="search" maxlength="40">
+    </div>
     <div class="kb-chips" id="listFilter" role="group" aria-label="記録の絞り込み"></div>
     <div id="list" class="day-list"></div>
   </div>
@@ -807,8 +834,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
 
     <section class="set-section" id="logoSection">
       <h3>お店のロゴ</h3>
-      <p>記録の店名（メモやカードの明細）に、ここで入れた言葉が入っていると、記録の左にその店のロゴが出ます。よく使う大きな店は、最初から入っています。ロゴの絵は、Google のアイコン配信に、お店のサイトのアドレスだけを送って取ってきます。Google から取れないときは、お店のサイトから直接取ります（そのお店のサイトには、この端末の通信元が伝わります。家計簿のアドレスは送りません）。店名を「収入」にしたロゴは、ほかのロゴが出ない収入の記録に出ます（入金先の銀行など）。記録を開いて、メモの下の「ロゴを付ける」からも足せます。</p>
-      <ul class="logo-list" id="logoList"></ul>
+      <p>記録の店名（メモやカードの明細）に、ここで入れた言葉が入っていると、その店のロゴが出ます。よく使う大きな店は、最初から入っています。記録を開いて、メモの下の「ロゴを付ける」からも足せます。店名を「収入」にしたロゴは、ほかのロゴが出ない収入の記録に出ます（入金先の銀行など）。</p>
       <div class="field">
         <label class="lab" for="logoWord">店名（明細やメモに入っている言葉）</label>
         <input type="text" id="logoWord" maxlength="30" placeholder="例：スーパー万代" autocomplete="off">
@@ -819,9 +845,18 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
       </div>
       <p class="receipt-status" id="logoStatus" role="status"></p>
       <button type="button" class="btn btn-line" id="btnAddLogo">ロゴを足す</button>
+      <details class="logo-auto" id="logoMine">
+        <summary>自分で足したロゴ（<span id="logoMineN">0</span>）</summary>
+        <button type="button" class="btn btn-line logo-tidy" id="btnTidyLogos" hidden></button>
+        <ul class="logo-list" id="logoList"></ul>
+      </details>
       <details class="logo-auto">
         <summary>最初から入っているお店（<span id="logoAutoN">0</span>）</summary>
         <p id="logoAuto"></p>
+      </details>
+      <details class="logo-auto">
+        <summary>ロゴの絵の取り方</summary>
+        <p>ロゴの絵は、Google のアイコン配信に、お店のサイトのアドレスだけを送って取ってきます。Google から取れないときは、お店のサイトから直接取ります（そのお店のサイトには、この端末の通信元が伝わります。家計簿のアドレスは送りません）。</p>
       </details>
     </section>
 
@@ -1158,7 +1193,7 @@ import { firebaseConfig } from "./config.js";
     ym: ymOf(todayStr()),
     view: "p1", // KAKEIBO：1人目の家計簿
     page: ["list", "tate", "card"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home",
-    listFilter: "all", listCat: "",
+    listFilter: "all", listCat: "", listShop: "", listShopName: "",
     me: "p1",
     entries: [], loading: true, stale: false, error: "",
     unsub: null, loadTimer: null,
@@ -1303,9 +1338,9 @@ import { firebaseConfig } from "./config.js";
     return t && t.payer === e.person ? t : null;
   }
   // 表示中の家計の行。amt はその家計で数える金額
-  function itemsFor(view) {
+  function itemsFor(view, entries) {
     const out = [];
-    for (const e of S.entries) {
+    for (const e of entries || S.entries) {
       const t = splitOf(e);
       const share = t ? Math.min(t.amount, e.amount) : 0;
       if (view === "all") out.push({ e, amt: e.amount, t, role: t ? "split" : "own" });
@@ -1512,6 +1547,7 @@ import { firebaseConfig } from "./config.js";
 
   // tate：{ amount }（相手の分）を渡すと立て替えも書く。null なら、付いていた立て替えを消す
   async function saveEntry(data, editing, tate) {
+    SR.dirty = true;
     const ym = ymOf(data.date);
     const oldT = tateOf(editing);
     const tateData = (id) => ({
@@ -1553,6 +1589,7 @@ import { firebaseConfig } from "./config.js";
     await settle(withRetry(() => S.db.batch(ops)));
   }
   async function deleteEntry(e) {
+    SR.dirty = true;
     const t = tateOf(e);
     if (!S.db) {
       const arr = S.local[e.ym] || [];
@@ -1659,6 +1696,7 @@ import { firebaseConfig } from "./config.js";
     const changed = S.page !== p;
     S.page = p;
     if (opts && "cat" in opts) S.listCat = opts.cat;
+    if (opts && "shop" in opts) { S.listShop = opts.shop || ""; S.listShopName = opts.shopName || ""; }
     if (opts && opts.filter) S.listFilter = opts.filter;
     const hash = p === "home" ? "" : "#" + p;
     if (location.hash !== hash) { try { history.replaceState(null, "", location.pathname + location.search + hash); } catch (e) { /* ignore */ } }
@@ -1785,7 +1823,7 @@ import { firebaseConfig } from "./config.js";
 
   function renderBreakdown() {
     const root = $("#breakdown");
-    root.replaceChildren(h("div", { class: "kb-h2" }, h("h2", null, "費目"), h("button", { type: "button", onclick: () => setPage("list", { cat: "", filter: "all" }) }, "すべて表示 ›")));
+    root.replaceChildren(h("div", { class: "kb-h2" }, h("h2", null, "費目"), h("button", { type: "button", onclick: () => setPage("list", { cat: "", shop: "", filter: "all" }) }, "すべて表示 ›")));
     const outs = itemsFor(S.view).filter((it) => it.e.kind === "out" && it.amt > 0);
     const total = outs.reduce((a, it) => a + it.amt, 0);
     if (!total) {
@@ -1795,17 +1833,68 @@ import { firebaseConfig } from "./config.js";
     const by = new Map();
     for (const it of outs) by.set(it.e.cat, (by.get(it.e.cat) || 0) + it.amt);
     const rows = [...by.entries()].sort((a, b) => b[1] - a[1]);
+    // 費目ごとに、いちばんお金を使ったお店（ロゴのある店）のロゴを、タイルの絵にする（KAKEIBO v16）
+    const topShop = new Map();
+    for (const [cat] of rows) {
+      const g = shopTotals(outs.filter((it) => it.e.cat === cat)).filter((x) => x.host).sort((a, b) => b.amt - a.amt)[0];
+      if (g) topShop.set(cat, g);
+    }
+    const tileArt = (cat) => {
+      const glyph = () => h("span", { class: "gl", "aria-hidden": "true" }, catIcon(cat, 40));
+      const g = topShop.get(cat);
+      return g ? logoBox(g.host, "kb-tart", glyph) : glyph();
+    };
     root.append(h("div", { class: "kb-tiles" }, rows.map(([cat, v]) => h("button", {
       type: "button", class: "kb-tile", style: `background:${catColor(cat, "out")}`,
       "aria-label": `${cat} ${yen(v)}（${Math.max(1, Math.round((v / total) * 100))}%）。押すと記録の一覧`,
-      onclick: () => setPage("list", { cat, filter: "all" })
-    }, h("b", null, cat), h("span", { class: "kb-amt" }, yen(v)), h("span", { class: "gl", "aria-hidden": "true" }, catIcon(cat, 40))))));
+      onclick: () => setPage("list", { cat, shop: "", filter: "all" })
+    }, h("b", null, cat), h("span", { class: "kb-amt" }, yen(v)), tileArt(cat)))));
+  }
+
+  // ---------- ホーム：よく使ったお店（KAKEIBO v16） ----------
+  // 記録をお店ごとにまとめる。ロゴのある店はロゴの名前で、ロゴのない店はメモのままでまとめる
+  function shopOf(e) {
+    const m = logoMatchFor(e.memo);
+    if (m && PAY_HOSTS.has(m.host)) { const nm = payShopName(e.memo); return { key: m.host + "|" + kanaKey(nm).toUpperCase(), host: m.host, name: nm }; }
+    if (m) return { key: m.host + "|" + m.word, host: m.host, name: m.word };
+    const t = String(e.memo || "").trim();
+    return t ? { key: "memo|" + kanaKey(t).toUpperCase(), host: "", name: t } : null;
+  }
+  function shopTotals(items) {
+    const map = new Map();
+    for (const it of items) {
+      const sh = shopOf(it.e);
+      if (!sh) continue;
+      const g = map.get(sh.key) || Object.assign({ n: 0, amt: 0, cat: it.e.cat }, sh);
+      g.n++; g.amt += it.amt;
+      map.set(sh.key, g);
+    }
+    return [...map.values()];
+  }
+  function renderTopShops() {
+    const root = $("#topShops");
+    if (!root) return;
+    const outs = itemsFor(S.view).filter((it) => it.e.kind === "out" && it.amt > 0);
+    const list = shopTotals(outs).sort((a, b) => b.n - a.n || b.amt - a.amt).slice(0, 8);
+    if (!list.length) { root.replaceChildren(); return; }
+    root.replaceChildren(
+      h("div", { class: "kb-h2" }, h("h2", null, "よく使ったお店")),
+      h("div", { class: "ks-row" }, list.map((g) => h("button", {
+        type: "button", class: "ks",
+        "aria-label": `${g.name} ${g.n}回 ${yen(g.amt)}。押すと、このお店の記録`,
+        onclick: () => setPage("list", { cat: "", shop: g.key, shopName: g.name, filter: "all" })
+      },
+        g.host ? logoBox(g.host, "ks-art", () => catTile(g.cat, "out", "ks-art")) : catTile(g.cat, "out", "ks-art"),
+        h("span", { class: "ks-txt" }, h("b", null, g.name), h("small", null, `${g.n}回・${yen(g.amt)}`))
+      )))
+    );
   }
 
   const LIST_FILTERS = [["all", "すべて"], ["hand", "手入力"], ["card", "カード"], ["tate", "立て替え"], ["in", "収入"]];
   function listMatch(it) {
     const e = it.e, f = S.listFilter;
     if (S.listCat && (e.cat !== S.listCat || e.kind !== "out")) return false;
+    if (S.listShop) { const sh = shopOf(e); if (!sh || sh.key !== S.listShop) return false; }
     if (f === "hand") return !e.src;
     if (f === "card") return !!e.src && e.src !== "fixed";
     if (f === "tate") return !!it.t;
@@ -1819,6 +1908,10 @@ import { firebaseConfig } from "./config.js";
       root.append(h("button", { type: "button", class: "kb-chip", "aria-pressed": "true", "aria-label": `${S.listCat}だけ表示中。押すと、すべての費目に戻す`,
         onclick: () => { S.listCat = ""; render(); } }, S.listCat, h("span", { "aria-hidden": "true" }, "×")));
     }
+    if (S.listShop) {
+      root.append(h("button", { type: "button", class: "kb-chip", "aria-pressed": "true", "aria-label": `${S.listShopName}だけ表示中。押すと、すべてのお店に戻す`,
+        onclick: () => { S.listShop = ""; S.listShopName = ""; render(); } }, S.listShopName, h("span", { "aria-hidden": "true" }, "×")));
+    }
     for (const [k, lb] of LIST_FILTERS) {
       root.append(h("button", { type: "button", class: "kb-chip", "aria-pressed": String(S.listFilter === k), onclick: () => { S.listFilter = k; render(); } }, lb));
     }
@@ -1830,7 +1923,7 @@ import { firebaseConfig } from "./config.js";
     const sub = !it.t ? "" : it.role === "covered" ? `${pname(e.person)}が立て替え（${fmt(e.amount)}円のうち）`
       : `払った ${fmt(e.amount)}円・うち${pname(o)}の分 ${fmt(it.t.amount)}円`;
     const sign = e.kind === "in" ? "+" : amt > 0 ? "−" : "";
-    const title = e.memo || e.cat;
+    const title = entryTitle(e);
     const tags = [];
     if (it.t) tags.push(h("span", { class: "kb-tag k" }, it.role === "covered" ? "立て替えてもらった" : "立て替え"));
     if (e.src === "fixed") tags.push(h("span", { class: "kb-tag" }, "毎月"));
@@ -1853,10 +1946,69 @@ import { firebaseConfig } from "./config.js";
     return h("li", null, btn);
   }
 
+  // ---------- 記録を店名やメモで探す（すべての月。KAKEIBO v16） ----------
+  const SR = { q: "", list: null, loading: false, dirty: true };
+  async function loadSearch() {
+    if (SR.loading) return;
+    SR.loading = true;
+    const out = [];
+    try {
+      if (S.db) {
+        for (const d of await S.db.allEntries()) {
+          const m = /^months\/(\d{4}-\d{2})\/entries\/([^/]+)$/.exec(d.path);
+          if (!m) continue;
+          const e = sanitizeEntry(m[2], d.data, m[1]);
+          if (e) out.push(e);
+        }
+      } else {
+        for (const [ym, arr] of Object.entries(S.local)) for (const d of arr) { const e = sanitizeEntry(d.id, d, ym); if (e) out.push(e); }
+      }
+      SR.list = out;
+      SR.dirty = false;
+    } catch (e) {
+      if (!SR.list) SR.list = [];
+      SR.dirty = false;
+      toast("ほかの月の記録が読めませんでした。表示中の月だけで探しています");
+    }
+    SR.loading = false;
+    if (SR.q.trim()) renderList();
+  }
+  const searchKey = (t) => kanaKey(String(t || "")).toUpperCase().replace(/\s+/g, "");
+  function renderSearch(root, q) {
+    if (SR.dirty && !SR.loading) loadSearch();
+    if (!SR.list) { root.append(h("p", { class: "kb-empty" }, "すべての月の記録を読み込んでいます…")); return; }
+    const entries = SR.list.filter((e) => e.ym !== S.ym).concat(S.entries);
+    const k = searchKey(q);
+    const items = itemsFor(S.view, entries).filter((it) => listMatch(it) && searchKey(`${it.e.memo} ${entryTitle(it.e)} ${it.e.cat}`).includes(k));
+    const t = itemTotals(items);
+    root.append(h("p", { class: "kb-sres", role: "status" }, items.length
+      ? `すべての月で ${items.length}件` + (t.out ? `・支出 ${yen(t.out)}` : "") + (t.inc ? `・収入 ${yen(t.inc)}` : "")
+      : `「${q}」に合う記録はありません。`));
+    const thisYear = todayStr().slice(0, 4);
+    const byDay = new Map();
+    const sorted = items.sort((a, b) => b.e.date.localeCompare(a.e.date) || b.e.createdAt - a.e.createdAt).slice(0, 300);
+    for (const it of sorted) {
+      if (!byDay.has(it.e.date)) byDay.set(it.e.date, []);
+      byDay.get(it.e.date).push(it);
+    }
+    for (const [date, its] of byDay) {
+      const dt = itemTotals(its);
+      const ul = h("ul", { class: "kb-rows" });
+      for (const it of its) ul.append(rowEl(it));
+      const label = (date.slice(0, 4) !== thisYear ? date.slice(0, 4) + "年" : "") + dayLabel(date);
+      root.append(h("section", { "aria-label": label },
+        h("div", { class: "kb-day" }, h("span", null, label),
+          h("span", null, [dt.out ? "支出 " + yen(dt.out) : "", dt.inc ? "収入 " + yen(dt.inc) : ""].filter(Boolean).join("　"))),
+        ul));
+    }
+  }
+
   function renderList() {
     const root = $("#list");
     root.replaceChildren();
     renderFilter();
+    const q = SR.q.trim();
+    if (q) { renderSearch(root, q); return; }
     const all = itemsFor(S.view);
     const list = all.filter(listMatch);
     if (!list.length) {
@@ -1891,6 +2043,7 @@ import { firebaseConfig } from "./config.js";
     renderTate();
     renderMoney();
     renderCoverage();
+    renderTopShops();
     renderBreakdown();
     renderList();
     if (S.page === "tate") renderTateSheet();
@@ -2286,16 +2439,16 @@ import { firebaseConfig } from "./config.js";
   }
 
   const RULES_OUT = [
-    [/ドラッグ|マツモトキヨシ|マツキヨ|ダイコク|スギ薬局|ココカラ|ウエルシア|サンドラッグ|キリン堂|コクミン|ツルハ|ダイソー|DAISO|セリア|キャンドゥ|無印|MUJI|ニトリ|コーナン|カインズ|ホームセンター|ロフト|ハンズ/i, "日用品"],
+    [/ドラッグ|マツモトキヨシ|マツキヨ|ダイコク|スギ薬局|スギヤッキョク|ココカラ|ウエルシア|サンドラッグ|キリン堂|コクミン(?!ケンコウ|ネンキン)|ツルハ|ダイソー|DAISO|セリア|キャンドゥ|無印|MUJI|ニトリ|コーナン|カインズ|ホームセンター|ロフト|ハンズ|ドン・?キホーテ|ドンキ(?!ー)|3COINS|スリーコインズ|ハートアップ|ヨドバシ|ジョーシン|上新電機|ビックカメラ|エディオン|ケーズデンキ/i, "日用品"],
     [/病院|クリニック|医院|診療所|歯科|調剤|薬局|医療法人|整形外科|内科|眼科|皮膚科|耳鼻|小児科|イリョウホウジン|ビョウイン|ヤッキョク|チョウザイ/, "医療費"],
-    [/スーパー|ライフ|玉出|万代|コープ|生協|イオン|AEON|マックスバリュ|フレスコ|ダイエー|サンディ|成城石井|オークワ|コノミヤ|ローソン|LAWSON|ファミリーマート|FAMILYMART|ファミマ|セブン-?イレブン|7-ELEVEN|SEVEN-ELEVEN|ミニストップ|デイリーヤマザキ|マクドナルド|MCDONALD|モスバーガー|すき家|吉野家|松屋|なか卯|ガスト|サイゼリヤ|スシロー|くら寿司|はま寿司|王将|ケンタッキー|ミスタードーナツ|スターバックス|STARBUCKS|ドトール|タリーズ|コメダ|UBER ?EATS|出前館|WOLT|弁当|食堂|レストラン|カフェ|CAFE|ベーカリー|精肉|鮮魚|青果/i, "食費"],
-    [/ドコモ|DOCOMO|NTT|ソフトバンク|SOFTBANK|KDDI|楽天モバイル|AHAMO|UQ|ワイモバイル|Y!?MOBILE|IIJ|MINEO|POVO|LINEMO|OCN|BIGLOBE|プロバイダ/i, "通信費"],
+    [/スーパー|ライフ|玉出|万代|コープ|生協|イオン|AEON|マックスバリュ|フレスコ|ダイエー|サンディ|成城石井|オークワ|コノミヤ|ローソン|LAWSON|ファミリーマート|FAMILYMART|ファミマ|セブン-?イレブン|7-ELEVEN|SEVEN-ELEVEN|ミニストップ|デイリーヤマザキ|マクドナルド|MCDONALD|モスバーガー|すき家|吉野家|松屋|なか卯|ガスト|サイゼリヤ|スシロー|くら寿司|はま寿司|王将|ケンタッキー|ミスタードーナツ|スターバックス|STARBUCKS|ドトール|タリーズ|コメダ|UBER ?\*? ?EATS|出前館|WOLT|弁当|食堂|レストラン|カフェ|CAFE|ベーカリー|精肉|鮮魚|青果|イズミヤ|ミスド|スタバ|ココイチ|COCO ?壱|壱番屋|丸亀製麺|マルガメ|ロケットナウ|ROCKET ?NOW|コカ・?コーラ|コカコーラ|COCA-?COLA|ダイドー|DYDO|ジハンキ|自販機/i, "食費"],
+    [/ドコモ|DOCOMO|NTT|ソフトバンク|SOFTBANK|KDDI|楽天モバイル|AHAMO|UQ|ワイモバイル|Y!?MOBILE|IIJ|MINEO|POVO|ポヴォ|LINEMO|OCN|BIGLOBE|プロバイダ/i, "通信費"],
     [/電力|でんき|電気料|ガス|水道/, "水道光熱費"],
-    [/JR|ジェイアール|地下鉄|METRO|メトロ|ICOCA|イコカ|PITAPA|SUICA|タクシー|TAXI|阪急|阪神|京阪|近鉄|南海|ハンキュウ|ハンシン|ケイハン|キンテツ|ナンカイ|鉄道|テツドウ|交通利用|新幹線|駐車|パーキング|ETC|ENEOS|出光|コスモ石油|ガソリン/i, "交通費"],
+    [/JR|ジェイアール|地下鉄|METRO|メトロ|ICOCA|イコカ|PITAPA|SUICA|タクシー|TAXI|阪急|阪神|京阪|近鉄|南海|ハンキュウ|ハンシン|ケイハン|キンテツ|ナンカイ|鉄道|テツドウ|交通利用|新幹線|駐車|パーキング|ETC|ENEOS|出光|コスモ石油|ガソリン|阪堺|ハンカイ|モノレール|モノレ|シティバス/i, "交通費"],
     [/ユニクロ|UNIQLO|ジーユー|しまむら|ZARA|H&M|ABC-?MART|美容|ヘア|HAIR|理容|理髪|BARBER|バーバー|サロン|コスメ/i, "衣服・美容"],
-    [/NETFLIX|ネットフリックス|SPOTIFY|YOUTUBE|DISNEY|HULU|U-NEXT|ABEMA|NINTENDO|任天堂|PLAYSTATION|STEAM|映画|シネマ|カラオケ|ゲーム|書店|BOOK|ブックオフ|TSUTAYA|紀伊國屋|ジュンク堂/i, "趣味・娯楽"],
+    [/NETFLIX|ネットフリックス|SPOTIFY|YOUTUBE|DISNEY|HULU|U-NEXT|ABEMA|NINTENDO|任天堂|PLAYSTATION|STEAM|映画|シネマ|カラオケ|ゲーム|書店|BOOK|ブックオフ|TSUTAYA|紀伊國屋|紀伊国屋|キノクニヤ|ジュンク堂|ジュンクドウ|丸善|アニメイト|ANIMATE|ディズニープラス|ユーネクスト/i, "趣味・娯楽"],
     [/家賃|賃料|管理費|不動産/, "住居費"],
-    [/保険|税/, "税・保険"]
+    [/保険|税|ホケン/, "税・保険"]
   ];
   const RULES_IN = [
     [/年金|ネンキン|厚生|コウセイ/, "年金"],
@@ -2330,7 +2483,7 @@ import { firebaseConfig } from "./config.js";
     [/ローソン|LAWSON/i, "www.lawson.co.jp", "ローソン"],
     [/ファミリーマート|FAMILY ?MART|ファミマ/i, "www.family.co.jp", "ファミリーマート"],
     [/^ライフ(?!カード|ネット生命)|ライフコーポレーション|LIFE ?CORP/i, "www.lifecorp.jp", "ライフ"],
-    [/スーパー ?玉出|スーパー ?タマデ|^玉出(?!駅|[~〜～\-→>]|から|まで)|^タマデ(?!エキ|[~〜～\-→>])/, "supertamade.co.jp", "スーパー玉出"],  // 「玉出～本町」のような乗った区間はスーパーにしない（KAKEIBO v12）
+    [/スーパー ?玉出|スーパー ?タマデ|^玉出(?!駅|[~〜～\-→>]|から|まで)|^タマデ(?!エキ|[~〜～\-→>])/, "supertamade.co.jp", "スーパー玉出"],  // 駅名から始まる「〇〇～〇〇」の区間のメモはスーパーにしない（KAKEIBO v12）
     [/業務スーパー|ギョウムスーパー/, "www.gyomusuper.jp", "業務スーパー"],
     [/(^|[^ァ-ヶー])イオン|AEON/i, "www.aeon.com", "イオン"],
     [/ダイソー|DAISO/i, "jp.daisonet.com", "ダイソー"],   // www.daiso-sangyo.co.jp はマークが出なかったので、ダイソーネットストアのマークにした（KAKEIBO v15）
@@ -2350,7 +2503,7 @@ import { firebaseConfig } from "./config.js";
     [/大阪シティバス|シティバス|^市バス/, "citybus-osaka.co.jp", "大阪シティバス"],
     [/北大阪急行|キタオオサカキュウコウ/, "www.kita-kyu.co.jp", "北大阪急行"],
     [/近鉄電車|近畿日本鉄道|キンテツデンシャ/, "www.kintetsu.co.jp", "近鉄電車"],
-    [/南海電車|南海電鉄|南海電気鉄道|ナンカイデンテツ/, "www.nankai.co.jp", "南海電車"],
+    [/南海電車|南海電鉄|南海電気鉄道|ナンカイデンテツ|南海グループ|ナンカイグル/, "www.nankai.co.jp", "南海電車"],   // 南海グループ（カードの明細の書き方）は KAKEIBO v16 で足した
     [/阪急電鉄|阪急電車|ハンキュウデンテツ/, "www.hankyu.co.jp", "阪急電車"],
     [/阪神電鉄|阪神電気鉄道|阪神電車|ハンシンデンテツ/, "www.hanshin.co.jp", "阪神電車"],
     [/京阪電鉄|京阪電気鉄道|京阪電車|ケイハンデンテツ/, "www.keihan.co.jp", "京阪電車"],
@@ -2371,6 +2524,7 @@ import { firebaseConfig } from "./config.js";
     [/スギ薬局|スギヤッキョク|SUGI ?PHARMACY/i, "www.sugi-net.jp", "スギ薬局"],
     [/キャンドゥ|CAN★DO|^CANDO/i, "www.cando-web.co.jp", "キャンドゥ"],
     [/3COINS|スリーコインズ/i, "www.3coins.jp", "3COINS"],
+    [/ハートアップ|HEART ?UP/i, "www.heart-up.com", "ハートアップ"],   // KAKEIBO v16（12/8 に確かめたもの）
     [/ドン・?キホーテ|ドンキ(?!ー)|DON ?QUIJOTE/i, "www.donki.com", "ドン・キホーテ"],
     // 飲食・カフェ・出前
     [/マクドナルド|MCDONALD/i, "www.mcdonalds.co.jp", "マクドナルド"],
@@ -2443,14 +2597,33 @@ import { firebaseConfig } from "./config.js";
       if (!best || L.key.length > best.key.length || (L.key.length === best.key.length && L.at >= best.at)) best = L;
     }
     if (best) return { host: best.site, word: best.word, own: true };
+    return defaultLogoMatch(key);
+  }
+  function defaultLogoMatch(key) {
     for (const [re, host, name] of LOGO_RULES_K) if (re.test(key)) return { host, word: name, own: false };
     return null;
+  }
+  // 一覧に出す店名。カードや口座の明細から取り込んだ記録は、ロゴの名前で読みやすく出す（明細の文字は、記録を開くと見える。KAKEIBO v16）
+  // 自分のロゴの言葉が、最初から入っている店と同じサイトなら、最初から入っている店の名前を使う（「SQ*」より「Square」）
+  // 決済サービス（Square・BASE・PayPay）のロゴは、お店そのものではないので、店名はメモのまま（「SQ*」などの頭は外す）
+  const PAY_HOSTS = new Set(["squareup.com", "thebase.com", "paypay.ne.jp"]);
+  const payShopName = (memo) => String(memo || "").trim().replace(/^(SQ|BASE) ?\* ?/i, "").trim() || String(memo || "").trim();
+  function entryTitle(e) {
+    if (e.memo && e.src && e.src !== "fixed") {
+      const m = logoMatchFor(e.memo);
+      if (m && PAY_HOSTS.has(m.host)) return payShopName(e.memo);
+      if (m) {
+        if (m.own) { const d = defaultLogoMatch(kanaKey(e.memo).toUpperCase()); if (d && d.host === m.host) return d.word; }
+        return m.word;
+      }
+    }
+    return e.memo || e.cat;
   }
   function logoHostFor(text) {
     const m = logoMatchFor(text);
     return m ? m.host : "";
   }
-  function logoUrl(host) { return "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(host) + "&sz=64"; }
+  function logoUrl(host) { return "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(host) + "&sz=128"; }
   // 白い台にロゴ。まず Google のアイコン配信から取る。読めないとき・小さすぎる（16px の地球のマーク）ときは、
   // お店のサイトから直接マークを取る（apple-touch-icon.png → favicon.ico。KAKEIBO v14）。直接取ったものは本物のマークなので 16px でも使う。
   // どれも取れなければ fallback() に替える。どの絵を使うかはお店ごとに1回だけ確かめて、開いている間おぼえておく
@@ -2639,6 +2812,32 @@ import { firebaseConfig } from "./config.js";
     st.textContent = "";
     p.then(() => { setLogoForm(false); toast(`「${word}」のロゴを付けました`); }, () => {});
   }
+  // 最初から入っているロゴと同じもの（その言葉で、最初から入っている店と同じサイトのロゴになるもの）。消してもロゴの出方は変わらない（KAKEIBO v16）
+  function redundantLogos() {
+    return S.logos.filter((L) => {
+      if (!L.key || L.key === INCOME_LOGO_KEY) return false;
+      for (const [re, host] of LOGO_RULES_K) if (re.test(L.key)) return host === L.site;
+      return false;
+    });
+  }
+  const LT = { armed: false, timer: 0 };
+  function tidyLogos() {
+    const red = redundantLogos();
+    if (!red.length) return;
+    if (!LT.armed) {
+      LT.armed = true;
+      clearTimeout(LT.timer);
+      LT.timer = setTimeout(() => { LT.armed = false; renderLogoSettings(); }, 6000);
+      renderLogoSettings();
+      return;
+    }
+    LT.armed = false;
+    clearTimeout(LT.timer);
+    const ids = new Set(red.map((L) => L.id));
+    writeLogos(S.logos.filter((L) => !ids.has(L.id))).then(() => {
+      $("#logoStatus").textContent = `${red.length}件を片付けました。最初から入っているロゴが出るので、ロゴの出方は変わりません。`;
+    }, () => {});
+  }
   function removeLogo(L) {
     writeLogos(S.logos.filter((x) => x.id !== L.id)).then(() => { $("#logoStatus").textContent = `「${L.word}」のロゴを消しました。`; }, () => {});
   }
@@ -2654,6 +2853,12 @@ import { firebaseConfig } from "./config.js";
         S.canWrite ? h("button", { type: "button", class: "link-btn", "aria-label": `${L.word}のロゴを消す`, onclick: () => removeLogo(L) }, "消す") : null
       ));
     }
+    $("#logoMineN").textContent = String(S.logos.length);
+    const red = redundantLogos();
+    const tidy = $("#btnTidyLogos");
+    tidy.hidden = !red.length || !S.canWrite;
+    if (!red.length) LT.armed = false;
+    tidy.textContent = LT.armed ? `もう一度押すと、${red.length}件を片付けます` : `最初から入っているのと同じロゴを片付ける（${red.length}件）`;
     $("#logoAutoN").textContent = String(LOGO_NAMES.length);
     $("#logoAuto").textContent = LOGO_NAMES.join("・");
     for (const id of ["#logoWord", "#logoSite", "#btnAddLogo"]) $(id).disabled = !S.canWrite;
@@ -2675,7 +2880,9 @@ import { firebaseConfig } from "./config.js";
     { id: "keihan", name: "京阪電車", short: "京阪", host: "www.keihan.co.jp" },
     { id: "kintetsu", name: "近鉄電車", short: "近鉄", host: "www.kintetsu.co.jp" },
     { id: "nankai", name: "南海電車", short: "南海", host: "www.nankai.co.jp" },
-    { id: "kitakyu", name: "北大阪急行", short: "北急", host: "www.kita-kyu.co.jp" }
+    { id: "kitakyu", name: "北大阪急行", short: "北急", host: "www.kita-kyu.co.jp" },
+    { id: "hankai", name: "阪堺電車", short: "阪堺", host: "www.hankai.co.jp" },          // KAKEIBO v16（公式サイトは 12/9 に確かめた）
+    { id: "nankaibus", name: "南海バス", short: "南海バス", host: "www.nankaibus.jp" }   // KAKEIBO v16
   ];
   const rideById = (id) => RIDES.find((r) => r.id === id) || null;
   const isRideCat = (c) => typeof c === "string" && /交通/.test(c);
@@ -2863,7 +3070,31 @@ import { firebaseConfig } from "./config.js";
     const snap = await withRetry(() => S.db.collection(`months/${ym}/entries`).get());
     return snap.docs.map((d) => Object.assign({ id: d.id }, d.data() || {}));
   }
+  // 前に同じ店で付けた費目（いちばん新しい日の記録の費目）。明細を取り込むとき、決まりより先に使う（KAKEIBO v16）
+  function learnedCats() {
+    const all = new Map();
+    for (const e of RECENT.list.concat(S.entries)) all.set(e.ym + "/" + e.id, e);
+    const by = new Map();
+    for (const e of all.values()) {
+      if (e.kind !== "out" || !e.memo || !S.settings.catsOut.includes(e.cat)) continue;
+      const sh = shopOf(e);
+      if (!sh) continue;
+      const cur = by.get(sh.key);
+      if (!cur || e.date > cur.date || (e.date === cur.date && e.createdAt > cur.createdAt)) by.set(sh.key, { date: e.date, createdAt: e.createdAt, cat: e.cat });
+    }
+    return by;
+  }
   async function prepareRows(parsed) {
+    try { await loadRecent(); } catch (e) { /* 読めなくても決まりで見当をつける */ }
+    const learned = learnedCats();
+    const catFor = (r) => {
+      if (r.kind === "out" && !r.refund) {
+        const sh = shopOf({ memo: r.desc });
+        const l = sh && learned.get(sh.key);
+        if (l) return l.cat;
+      }
+      return guessCat(r.desc, r.kind, r.refund);
+    };
     const seen = new Map(), seenOld = new Map();
     const rows = parsed.rows.slice(0, 500).map((r, idx) => {
       const base = `${r.date}|${r.kind}|${r.amount}|${r.desc}`;
@@ -2879,7 +3110,7 @@ import { firebaseConfig } from "./config.js";
         idx, date: r.date, kind: r.kind, amount: r.amount, key, id: "imp-" + hashKey(key),
         oldKey: oldKey !== key ? oldKey : "", oldId: oldKey !== key ? "imp-" + hashKey(oldKey) : "",
         desc: r.refund ? ("返金 " + r.desc).trim() : r.desc,
-        cat: guessCat(r.desc, r.kind, r.refund),
+        cat: catFor(r),
         include: true, shared: false, dup: false, similar: false, touched: false
       };
     });
@@ -3067,6 +3298,7 @@ import { firebaseConfig } from "./config.js";
     const covErr = await recordCoverage(I.sourceId, lastDate, I.person);
     const yms = [...new Set(rows.map((r) => ymOf(r.date)))].sort();
     closeSheet();
+    SR.dirty = true;
     toast(`${done}件を取り込みました` + (covErr ? "（取り込み状況の記録だけ失敗しました）" : ""));
     refreshDebits(300);
     if (!yms.includes(S.ym)) { S.ym = yms[yms.length - 1]; subscribeMonth(); }
@@ -3760,6 +3992,8 @@ import { firebaseConfig } from "./config.js";
   function bind() {
     for (const b of $$("#kbNav button")) b.addEventListener("click", () => setPage(b.dataset.page));
     $("#btnAddLogo").addEventListener("click", addLogo);
+    $("#listSearch").addEventListener("input", (ev) => { SR.q = ev.target.value; renderList(); });
+    $("#btnTidyLogos").addEventListener("click", tidyLogos);
     $("#logoSite").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); addLogo(); } });
     $("#fMemo").addEventListener("input", () => { renderShops(); renderMemoLogo(); });
     $("#fLogoBtn").addEventListener("click", () => setLogoForm(!LF.open));
