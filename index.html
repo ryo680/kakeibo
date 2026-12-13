@@ -607,6 +607,21 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
 .ke-logo-form .lab { font-size: 14px; color: var(--muted); font-weight: 500; }
 .ke-logo-form .hint { line-height: 1.6; }
 .ke-find { display: grid; place-items: center; text-decoration: none; color: var(--ink); text-align: center; }
+
+/* ---------- KAKEIBO v17：スマホで、費目のタイルの金額とロゴの台が重ならないように ----------
+   幅の狭い画面では、タイルを少し高くし、ロゴの台（と線の絵の台）を少し小さくして、金額の行より下に置く。
+   費目の名前は1行（入らなければ「…」）、金額も1行。長い金額（10字以上）は字を小さくする。 */
+@media (max-width: 480px) {
+  .kb-tile { height: 120px; }
+  .kb-tile b { display: block; max-width: 100%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kb-tile .kb-amt { font-size: 22px; line-height: 1.2; white-space: nowrap; }
+  .kb-tile .kb-amt.s { font-size: 18px; }
+  .kb-tile .kb-amt.xs { font-size: 15px; }
+  .kb-tart { width: 56px; height: 56px; right: -6px; bottom: -8px; }
+  .kb-tile .gl { width: 56px; height: 56px; right: -6px; bottom: -8px; transform: rotate(20deg); }
+  .kb-tile .gl { font-size: 28px; }
+  .kb-tile .gl svg { width: 32px; height: 32px; }
+}
 </style>
 </head>
 <body>
@@ -1839,6 +1854,8 @@ import { firebaseConfig } from "./config.js";
       const g = shopTotals(outs.filter((it) => it.e.cat === cat)).filter((x) => x.host).sort((a, b) => b.amt - a.amt)[0];
       if (g) topShop.set(cat, g);
     }
+    // 長い金額は、スマホで字を小さくする（KAKEIBO v17。幅の狭い画面だけ効く）
+    const amtCls = (t) => "kb-amt" + (t.length >= 12 ? " xs" : t.length >= 10 ? " s" : "");
     const tileArt = (cat) => {
       const glyph = () => h("span", { class: "gl", "aria-hidden": "true" }, catIcon(cat, 40));
       const g = topShop.get(cat);
@@ -1848,7 +1865,7 @@ import { firebaseConfig } from "./config.js";
       type: "button", class: "kb-tile", style: `background:${catColor(cat, "out")}`,
       "aria-label": `${cat} ${yen(v)}（${Math.max(1, Math.round((v / total) * 100))}%）。押すと記録の一覧`,
       onclick: () => setPage("list", { cat, shop: "", filter: "all" })
-    }, h("b", null, cat), h("span", { class: "kb-amt" }, yen(v)), tileArt(cat)))));
+    }, h("b", null, cat), h("span", { class: amtCls(yen(v)) }, yen(v)), tileArt(cat)))));
   }
 
   // ---------- ホーム：よく使ったお店（KAKEIBO v16） ----------
