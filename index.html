@@ -560,6 +560,29 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
 .kb-sic svg { width: 19px; height: 19px; }
 .kb-sic.kb-logo { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
 .kb-bi { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; flex: none; color: #fff; font-size: 15px; font-weight: 700; background: #3A3A3A; }
+/* ---------- KAKEIBO v18：楽天カードだけの取り込み、お知らせ、毎月の支払い ---------- */
+.imp-brand { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #2A2A2A; }
+.imp-brand .kb-bi { width: 48px; height: 48px; border-radius: 12px; font-size: 20px; }
+.imp-brand b { display: block; font-size: 16px; }
+.imp-brand small { display: block; font-size: 14px; color: var(--muted); }
+.chip .kb-cic { width: 22px; height: 22px; border-radius: 6px; display: inline-grid; place-items: center; flex: none; color: #fff; font-size: 13px; font-weight: 700; background: #3A3A3A; overflow: hidden; }
+.badge.cx { background: #2A2A2A; color: #E5E5E5; }
+.kb-notice { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px 12px; align-items: center; margin: 0 16px 14px; padding: 14px; border-radius: 12px; background: #1F1F1F; border: 1px solid #1ED760; }
+.kb-notice .kb-nic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: #fff; font-weight: 700; background: #3A3A3A; overflow: hidden; }
+.kb-notice b { display: block; font-size: 15px; }
+.kb-notice small { display: block; font-size: 14px; color: var(--muted); }
+.kb-notice .btn { grid-column: 1 / 3; min-height: 44px; }
+.sub-total { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 6px; font-size: 14px; color: var(--muted); }
+.sub-total b { font-family: var(--font-display); font-size: 22px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.sub-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 9px 0; }
+.sub-row + .sub-row { border-top: 1px solid var(--line); }
+.sub-ic { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: #fff; font-size: 15px; font-weight: 700; background: #3A3A3A; overflow: hidden; }
+.sub-name { font-weight: 500; font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
+.sub-amt { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sub-sub { grid-column: 2 / 4; font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.sub-card { font-size: 14px; border-radius: 999px; padding: 1px 9px; background: #2A2A2A; color: #E5E5E5; }
+.sub-card.old { background: var(--warn-bg); color: var(--warn-ink); }
+.sub-note { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
 .kb-bic { width: 22px; height: 22px; border-radius: 6px; display: inline-grid; place-items: center; vertical-align: -5px; margin-right: 6px; color: #fff; font-size: 14px; font-weight: 700; background: #3A3A3A; }
 .cov-row, .acct-head { grid-template-columns: 32px minmax(0, 1fr) auto; }
 .debit-name { display: inline-block; }
@@ -683,6 +706,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
   </section>
   <div class="kb-page" id="pageHome">
     <h1 class="kb-title" id="homeTitle">—</h1>
+    <section id="notice" aria-label="お知らせ"></section>
     <section id="summary" aria-label="この月の集計"></section>
     <section id="topShops" aria-label="よく使ったお店"></section>
     <section id="breakdown" aria-label="費目ごとの支出"></section>
@@ -706,6 +730,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
     <button id="btnImport" class="kb-import" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>明細を取り込む</button>
     <section class="card" id="coverage" aria-label="カード明細の取り込み状況" hidden></section>
     <section class="card" id="money" aria-label="口座の残高と引き落とし予定" hidden></section>
+    <section class="card" id="subs" aria-label="毎月の支払い" hidden></section>
   </div>
 </main>
 
@@ -919,7 +944,8 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
   </div>
 
   <div id="impStep1" class="stack-form">
-    <p class="lead">カード会社や銀行のサイトから保存した明細のCSVファイルを選んでください。取り込む前に、中身を確かめる画面が出ます。</p>
+    <div class="imp-brand" id="impBrand"></div>
+    <p class="lead">楽天e-NAVIから保存した明細のCSVファイルを選んでください。取り込む前に、中身を確かめる画面が出ます。</p>
     <div class="imp-step1-cov">
       <h3>これまでに取り込んだ分</h3>
       <div class="cov-list" id="impCoverage"></div>
@@ -929,7 +955,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
     <p class="receipt-status" id="impStatus" role="status"></p>
     <p class="form-error" id="impError" role="alert"></p>
 
-    <details class="howto">
+    <details class="howto" open>
       <summary>楽天カードの明細の保存のしかた</summary>
       <ol>
         <li>パソコンで楽天e-NAVIにログインする（CSVはパソコン版からだけ保存できます）</li>
@@ -938,23 +964,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
       </ol>
       <p>請求が確定した月の分を、請求月ごとに保存できます。</p>
     </details>
-    <details class="howto">
-      <summary>dカードの明細の保存のしかた</summary>
-      <ol>
-        <li>dカードの会員サイトで「カードご利用明細照会」を開く</li>
-        <li>月を選び、「ご利用明細内訳」にある「CSVをダウンロードする」を押す</li>
-      </ol>
-      <p>スマホでうまく保存できないときは、パソコンから試してください。</p>
-    </details>
-    <details class="howto">
-      <summary>三菱UFJデビットの明細の保存のしかた</summary>
-      <ol>
-        <li>デビットの支払いは、銀行口座の入出金明細に店名つきで載ります</li>
-        <li>パソコンで三菱UFJダイレクトにログインし、残高表示欄の【明細】から入出金明細を開く</li>
-        <li>【明細をダウンロード】で保存する</li>
-      </ol>
-      <p>口座の明細なので、入金やATMでの引き出しも入っています。確認の画面で外せます。</p>
-    </details>
+    <p class="hint">使い終わったdカードの明細のファイルも、同じように読み取れます。</p>
     <p class="hint">パソコンで保存したときは、パソコンでこの家計簿を開けば、そのままファイルを選べます。</p>
   </div>
 
@@ -1192,9 +1202,11 @@ import { firebaseConfig } from "./config.js";
   };
   const SOURCES = [
     { id: "rakuten", name: "楽天カード", person: "p1", note: "月末締め・毎月12日に請求が確定" },
-    { id: "dcard", name: "dカード", person: "p1", note: "毎月15日締め" },
+    { id: "dcard", name: "dカード", person: "p1", note: "毎月15日締め", retired: true },
     { id: "mufg", name: "三菱UFJデビット", person: "p2", note: "口座の入出金明細から取り込み" }
   ];
+  // KAKEIBO v18：明細を取り込むのは楽天カードだけ（dカードは使い終わったカード。記録と引き落とし予定は残す）
+  const isActiveSrc = (s) => !s.retired && s.person === "p1";
   const CAT_COLORS = ["#4e79a7", "#f28e2b", "#59a14f", "#e15759", "#76b7b2", "#d4a72c", "#b07aa1", "#ff9da7", "#9c755f", "#8c8c8c", "#2f9e9a", "#d37295"];
   const IN_COLORS = ["#59a14f", "#2f9e9a", "#4e79a7", "#b07aa1", "#8c8c8c", "#76b7b2"];
 
@@ -1562,7 +1574,7 @@ import { firebaseConfig } from "./config.js";
 
   // tate：{ amount }（相手の分）を渡すと立て替えも書く。null なら、付いていた立て替えを消す
   async function saveEntry(data, editing, tate) {
-    SR.dirty = true;
+    SR.dirty = true; RECENT.key = "";
     const ym = ymOf(data.date);
     const oldT = tateOf(editing);
     const tateData = (id) => ({
@@ -1604,7 +1616,7 @@ import { firebaseConfig } from "./config.js";
     await settle(withRetry(() => S.db.batch(ops)));
   }
   async function deleteEntry(e) {
-    SR.dirty = true;
+    SR.dirty = true; RECENT.key = "";
     const t = tateOf(e);
     if (!S.db) {
       const arr = S.local[e.ym] || [];
@@ -1742,7 +1754,7 @@ import { firebaseConfig } from "./config.js";
     return { gave, got };
   }
   function cardStatusText() {
-    const list = SOURCES.filter((s) => ((S.imports[s.id] && S.imports[s.id].person) || s.person) === S.view);
+    const list = SOURCES.filter((s) => isActiveSrc(s) && ((S.imports[s.id] && S.imports[s.id].person) || s.person) === S.view);
     if (!list.length) return "";
     const short = (n) => (n === "楽天カード" ? "楽天" : n);
     const parts = list.map((s) => {
@@ -2060,6 +2072,7 @@ import { firebaseConfig } from "./config.js";
     renderTate();
     renderMoney();
     renderCoverage();
+    renderSubs();
     renderTopShops();
     renderBreakdown();
     renderList();
@@ -2400,11 +2413,23 @@ import { firebaseConfig } from "./config.js";
       const sum2I = findCol(hd, [/摘要内容|摘要詳細/]);
       const bank = inI >= 0 && outI >= 0;
       if (!bank && amtI < 0) continue;
+      // 楽天カードの見出しにある「12月支払金額」から、何月払いの明細かを知る（KAKEIBO v18）
+      let payMonth = 0;
+      for (const x of hd) { const mm = x.match(/^(\d{1,2})月支払/); if (mm) { payMonth = +mm[1]; break; } }
+      // 「当月請求額」の合計＝その月に引き落とされる額（手で入れた記録の分も入っている）
+      const billI = payMonth ? hd.findIndex((x) => /^当月請求額$/.test(x)) : -1;
+      let billed = billI >= 0 ? 0 : null;
       const out = [];
+      let cancelSec = false;
       for (let r = hi + 1; r < rows.length; r++) {
         const row = rows[r];
         const date = toDate(row[dateI]);
-        if (!date) continue;
+        // 「■ご利用キャンセルなど」のような区切りの行。そのあとの行は、前の利用の取り消し（KAKEIBO v18）
+        if (!date) {
+          const first = toHalf(row[0] || "").trim();
+          if (/^[■□◆◇●○【]/.test(first)) cancelSec = /キャンセル|取消|取り消し|返品/.test(row.join(""));
+          continue;
+        }
         let desc;
         if (shopI >= 0) desc = row[shopI] || "";
         else desc = [sumI >= 0 ? row[sumI] : "", sum2I >= 0 ? row[sum2I] : ""].filter(Boolean).join(" ");
@@ -2415,14 +2440,16 @@ import { firebaseConfig } from "./config.js";
           else if (n && n > 0) out.push({ date, desc, amount: n, kind: "in" });
         } else {
           const v = toNum(row[amtI]);
+          if (billed != null && !cancelSec) billed += toNum(row[billI]) || 0;
           if (!v) continue;
+          if (cancelSec) { out.push({ date, desc, amount: Math.abs(v), kind: "out", cancel: true }); continue; }
           out.push({ date, desc, amount: Math.abs(v), kind: v < 0 ? "in" : "out", refund: v < 0 });
         }
       }
       if (out.length) {
         const rakuten = !bank && hd.some((x) => /利用店名・?商品名/.test(x));
         const label = bank ? "銀行の入出金明細" : (rakuten ? "楽天カードの明細" : "カードの明細");
-        return { rows: out, source: bank ? "bank" : "card", label, fmt: bank ? "bank" : (rakuten ? "rakuten" : "card") };
+        return { rows: out, source: bank ? "bank" : "card", label, fmt: bank ? "bank" : (rakuten ? "rakuten" : "card"), payMonth, billed };
       }
     }
     // 2) 見出し行がない形（dカードなど）：日付 → 店名 → 金額 の並び
@@ -2441,9 +2468,11 @@ import { firebaseConfig } from "./config.js";
       const v = toNum(row[ai]);
       if (!v) continue;
       // dカードは、金額のあとの列に店のくわしい名前が入ることがある（例：Square → SQ*BARBERSHOP …）
+      // 「12/01」のような日付の一部、「JPY」のような通貨、「ご本人」「1回払い」は店名にしない（KAKEIBO v18）
+      const noise = (x) => { const t = toHalf(x).trim(); return /^'?\d{1,2}\/\d{1,2}$/.test(t) || /^[A-Z]{3}$/.test(t) || /^(ご?本人|家族|1回払い?|一括払い?|リボ|分割|ボーナス)/.test(t); };
       let extra = "";
       for (let i = row.length - 1; i > ai; i--) {
-        if (row[i] !== "" && toNum(row[i]) == null && !toDate(row[i])) { extra = row[i]; break; }
+        if (row[i] !== "" && toNum(row[i]) == null && !toDate(row[i]) && !noise(row[i])) { extra = row[i]; break; }
       }
       const shop = cleanDesc(row[si]), more = cleanDesc(extra);
       let desc = shop;
@@ -2527,6 +2556,7 @@ import { firebaseConfig } from "./config.js";
     [/NETFLIX|ネットフリックス/i, "www.netflix.com", "Netflix"],
     [/SPOTIFY|スポティファイ/i, "www.spotify.com", "Spotify"],
     [/APPLE ?COM|ITUNES|APPLE ?(ONE|MUSIC|STORE)|アップルストア/i, "www.apple.com", "Apple"],
+    [/CHATGPT|OPENAI|チャットGPT/i, "chatgpt.com", "ChatGPT"],
     // ---- ここから KAKEIBO v15 で足した店（2026年12月9日に公式サイトを検索で確かめたもの。12/8 に確かめた店も、一般のチェーン店はここに入れた） ----
     // スーパー・ドラッグストア・100円ショップ
     [/万代|マンダイ|MANDAI/i, "www.mandai-net.co.jp", "万代"],
@@ -3128,14 +3158,42 @@ import { firebaseConfig } from "./config.js";
         oldKey: oldKey !== key ? oldKey : "", oldId: oldKey !== key ? "imp-" + hashKey(oldKey) : "",
         desc: r.refund ? ("返金 " + r.desc).trim() : r.desc,
         cat: catFor(r),
-        include: true, shared: false, dup: false, similar: false, touched: false
+        include: true, shared: false, dup: false, similar: false, touched: false,
+        cancel: !!r.cancel, cancelled: false, cxNote: ""
       };
     });
+    // キャンセル（KAKEIBO v18）：同じ明細の中に元の利用があれば、両方とも取り込まない
+    const sameShop = (a, b) => kanaKey(a).toUpperCase() === kanaKey(b).toUpperCase();
+    const looseCx = [];
+    for (const c of rows.filter((x) => x.cancel)) {
+      const o = rows.find((x) => !x.cancel && !x.cancelled && x.kind === "out" && x.amount === c.amount && x.date <= c.date && sameShop(x.desc, c.desc));
+      c.include = false;
+      if (o) {
+        o.cancelled = true; o.include = false; o.lock = true; c.lock = true;
+        o.cxNote = `${mdLabel(c.date)}にキャンセル`;
+        c.cxNote = `${mdLabel(o.date)}の利用の取り消し`;
+      } else looseCx.push(c);
+    }
+    // 元の利用がこの明細にないキャンセルは、前に取り込んだ利用があれば「返金」として入れる
+    for (const c of looseCx) {
+      c.kind = "in"; c.cat = pickCat("その他", "in"); c.desc = ("返金 " + c.desc).trim();
+      const base = `${c.date}|in|${c.amount}|${c.desc}`;
+      c.key = base + "|#1"; c.id = "imp-" + hashKey(c.key);
+      let found = false;
+      for (const ym of [ymOf(c.date), shiftYm(ymOf(c.date), -1), shiftYm(ymOf(c.date), -2)]) {
+        let ex = [];
+        try { ex = await existingFor(ym); } catch (e) { ex = []; }
+        if (ex.some((e) => e.kind !== "in" && Math.round(Number(e.amount)) === c.amount && e.memo && sameShop(String(e.memo).replace(/^返金 /, ""), c.desc.replace(/^返金 /, "")))) { found = true; break; }
+      }
+      c.include = found;
+      c.cxNote = found ? "キャンセル。前に取り込んだ利用の返金として入れます" : "キャンセル。元の利用が見つからないので外しています";
+    }
     const existing = new Map();
     for (const ym of new Set(rows.map((r) => ymOf(r.date)))) {
       try { existing.set(ym, await existingFor(ym)); } catch (e) { existing.set(ym, []); }
     }
     for (const r of rows) {
+      if (r.cancelled || (r.cancel && r.kind === "out")) continue;
       const ex = existing.get(ymOf(r.date)) || [];
       if (ex.some((e) => e.id === r.id || e.importKey === r.key || (r.oldKey && (e.id === r.oldId || e.importKey === r.oldKey)))) { r.dup = true; r.include = false; continue; }
       if (ex.some((e) => !e.importKey && e.date === r.date && Math.round(Number(e.amount)) === r.amount && (e.kind === "in" ? "in" : "out") === r.kind)) {
@@ -3147,6 +3205,8 @@ import { firebaseConfig } from "./config.js";
     I.source = parsed.source;
     I.label = parsed.label;
     I.truncated = parsed.rows.length > 500;
+    I.payMonth = parsed.payMonth || 0;
+    I.billed = parsed.billed == null ? null : Math.round(parsed.billed);
     const guess = { rakuten: "rakuten", headerless: "dcard", bank: "mufg" }[parsed.fmt] || "other";
     setImportSource(guess);
   }
@@ -3168,7 +3228,7 @@ import { firebaseConfig } from "./config.js";
     const cbId = "impcb-" + r.idx;
     const cb = h("input", { type: "checkbox", id: cbId });
     cb.checked = r.include;
-    cb.disabled = r.dup || I.busy;
+    cb.disabled = r.dup || r.lock || I.busy;
     let ctrl = null;
     if (!r.dup) {
       const select = h("select", { "aria-label": `${r.desc || "内容なし"} の費目`, disabled: I.busy });
@@ -3188,7 +3248,8 @@ import { firebaseConfig } from "./config.js";
           h("span", null, dayLabel(r.date)),
           r.kind === "in" ? h("span", null, "収入") : null,
           r.dup ? h("span", { class: "badge" }, "取り込み済み") : null,
-          r.similar ? h("span", { class: "badge" }, "同じ日・同じ金額の記録あり") : null
+          r.similar ? h("span", { class: "badge" }, "同じ日・同じ金額の記録あり") : null,
+          r.cxNote ? h("span", { class: "badge cx" }, r.cxNote) : null
         ),
         ctrl
       ),
@@ -3200,18 +3261,21 @@ import { firebaseConfig } from "./config.js";
   function renderImport() {
     const rows = I.rows;
     const dup = rows.filter((r) => r.dup).length, sim = rows.filter((r) => r.similar).length;
+    const cx = rows.filter((r) => r.cancelled).length;
     const parts = [`${I.label}として ${rows.length}件 を読み取りました。`];
     if (dup) parts.push(`前に取り込んだ ${dup}件 は外してあります。`);
+    if (cx) parts.push(`キャンセルされた利用 ${cx}件 と、その取り消しの行は外してあります。`);
     if (sim) parts.push(`同じ日・同じ金額の記録がすでにある ${sim}件 も外してあります（入れる場合はチェックしてください）。`);
     if (I.truncated) parts.push("件数が多いので、最初の500件だけ表示しています。");
     $("#impSummary").textContent = parts.join("");
     const srcWrap = $("#impSource");
     srcWrap.replaceChildren();
-    for (const s of [...SOURCES.filter((x) => x.person === "p1"), { id: "other", name: "その他" }]) {
+    // KAKEIBO v18：ふだんは楽天カードとその他だけ。使い終わったdカードは、その明細を読んだときだけ出す
+    for (const s of [...SOURCES.filter((x) => x.person === "p1" && (!x.retired || I.sourceId === x.id)), { id: "other", name: "その他" }]) {
       srcWrap.append(h("button", {
         type: "button", class: "chip", "aria-pressed": String(I.sourceId === s.id), disabled: I.busy,
         onclick: () => { if (I.busy) return; setImportSource(s.id); renderImport(); }
-      }, s.name));
+      }, s.id === "other" ? null : brandIcon(s.name, "kb-cic"), s.name));
     }
     for (const b of $$("#impPerson button")) {
       b.setAttribute("aria-pressed", String(b.dataset.person === I.person));
@@ -3233,7 +3297,8 @@ import { firebaseConfig } from "./config.js";
   }
   function openImport() {
     if (!S.canWrite) return;
-    I.rows = []; I.text = ""; I.person = S.me; I.busy = false;
+    I.rows = []; I.text = ""; I.person = S.me; I.busy = false; I.payMonth = 0;
+    $("#impBrand").replaceChildren(brandIcon("楽天カード"), h("div", null, h("b", null, "楽天カード"), h("small", null, "毎月27日に引き落とし")));
     $("#impStatus").textContent = "";
     $("#impError").textContent = "";
     renderCoverage();
@@ -3311,13 +3376,23 @@ import { firebaseConfig } from "./config.js";
       st.textContent = `${done}件を取り込んだところで止まりました。${writeErrorText(failed)} もう一度押すと、残りを取り込みます。`;
       return;
     }
-    const lastDate = I.rows.reduce((m, r) => (r.date > m ? r.date : m), "");
-    const covErr = await recordCoverage(I.sourceId, lastDate, I.person);
+    // 取り消しの行の日付は、利用の日ではないので数えない（KAKEIBO v18）
+    const lastDate = I.rows.filter((r) => !r.cancel).reduce((m, r) => (r.date > m ? r.date : m), "");
+    let payYm = "";
+    if (I.sourceId === "rakuten" && I.payMonth) {
+      // 何月払いの明細か：いちばん新しい利用の月の次の月から数えて、見出しの「◯月支払」の月
+      const base = ymOf(lastDate || todayStr());
+      for (let k = 0; k <= 3; k++) { const ym = shiftYm(base, k); if (Number(ym.slice(5)) === I.payMonth) { payYm = ym; break; } }
+      // 12日より前に保存した明細は、まだ確定していないかもしれないので、何月払いかは覚えない
+      if (payYm && todayStr() < `${payYm}-12`) payYm = "";
+    }
+    const covErr = await recordCoverage(I.sourceId, lastDate, I.person, payYm, payYm && I.billed != null ? I.billed : null);
     const yms = [...new Set(rows.map((r) => ymOf(r.date)))].sort();
     closeSheet();
-    SR.dirty = true;
+    SR.dirty = true; RECENT.key = "";
     toast(`${done}件を取り込みました` + (covErr ? "（取り込み状況の記録だけ失敗しました）" : ""));
     refreshDebits(300);
+    renderSubs();
     if (!yms.includes(S.ym)) { S.ym = yms[yms.length - 1]; subscribeMonth(); }
   }
 
@@ -3326,7 +3401,9 @@ import { firebaseConfig } from "./config.js";
     if (!d || typeof d !== "object") return null;
     const lastDate = typeof d.lastDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.lastDate) ? d.lastDate : "";
     if (!lastDate) return null;
-    return { lastDate, importedAt: Number(d.importedAt) || 0, person: d.person === "p2" ? "p2" : (d.person === "p1" ? "p1" : "") };
+    const payYm = typeof d.payYm === "string" && /^\d{4}-\d{2}$/.test(d.payYm) ? d.payYm : "";
+    const billed = Number.isFinite(Number(d.billed)) && d.billed !== null && d.billed !== "" && /^\d{4}-\d{2}$/.test(String(d.billedYm || "")) ? Math.round(Number(d.billed)) : null;
+    return { lastDate, importedAt: Number(d.importedAt) || 0, person: d.person === "p2" ? "p2" : (d.person === "p1" ? "p1" : ""), payYm, billed, billedYm: billed == null ? "" : d.billedYm };
   }
   function subscribeImports() {
     try {
@@ -3334,20 +3411,28 @@ import { firebaseConfig } from "./config.js";
         const next = {};
         for (const d of snap.docs) { const v = sanitizeImport(d.data()); if (v) next[d.id] = v; }
         S.imports = next;
+        S.importsLoaded = true;
         renderCoverage();
       }, () => { /* 表示のためだけなので、読めなくても家計簿は使える */ });
     } catch (e) { /* ignore */ }
   }
-  async function recordCoverage(id, lastDate, person) {
+  async function recordCoverage(id, lastDate, person, payYm, billed) {
     if (!sourceById(id) || !lastDate) return null;
     const prev = S.imports[id];
     const next = { lastDate: prev && prev.lastDate > lastDate ? prev.lastDate : lastDate, importedAt: Date.now(), person };
+    const py = [payYm || "", (prev && prev.payYm) || ""].sort().pop();
+    if (py) next.payYm = py;
+    // 明細の請求額は、いちばん新しい支払い月の分だけ覚える
+    if (payYm && billed != null && payYm >= ((prev && prev.billedYm) || "")) { next.billed = billed; next.billedYm = payYm; }
+    else if (prev && prev.billed != null && prev.billedYm) { next.billed = prev.billed; next.billedYm = prev.billedYm; }
     if (!S.db) { S.imports[id] = next; renderCoverage(); return null; }
     try {
       const ref = S.db.doc(`imports/${id}`);
       const snap = await withRetry(() => ref.get());
       const cur = snap.exists ? sanitizeImport(snap.data()) : null;
       if (cur && cur.lastDate > next.lastDate) next.lastDate = cur.lastDate;
+      if (cur && cur.payYm && (!next.payYm || cur.payYm > next.payYm)) next.payYm = cur.payYm;
+      if (cur && cur.billedYm && cur.billed != null && (!next.billedYm || cur.billedYm > next.billedYm)) { next.billed = cur.billed; next.billedYm = cur.billedYm; }
       await withRetry(() => ref.set(next));
       S.imports[id] = next;
       renderCoverage();
@@ -3385,8 +3470,7 @@ import { firebaseConfig } from "./config.js";
   }
   function renderCoverage() {
     const card = $("#coverage");
-    const list = S.view === "all" ? SOURCES
-      : SOURCES.filter((s) => ((S.imports[s.id] && S.imports[s.id].person) || s.person) === S.view);
+    const list = SOURCES.filter((s) => isActiveSrc(s) && (S.view === "all" || ((S.imports[s.id] && S.imports[s.id].person) || s.person) === S.view));
     if (S.mode === "connecting" || !list.length) {
       card.hidden = true;
     } else {
@@ -3397,7 +3481,114 @@ import { firebaseConfig } from "./config.js";
         S.canWrite ? h("div", { class: "cov-foot" }, h("button", { type: "button", class: "link-btn", onclick: openImport }, "明細を取り込む")) : null
       );
     }
-    $("#impCoverage").replaceChildren(...coverageRows(SOURCES));
+    $("#impCoverage").replaceChildren(...coverageRows(SOURCES.filter(isActiveSrc)));
+    renderNotice();
+  }
+
+  // ---------- KAKEIBO v18：楽天カードの請求が確定したらお知らせ ----------
+  // 楽天カードは月末締めで、毎月12日に前の月の利用分の請求が確定し、27日に引き落とされる
+  function statementReady() {
+    const today = todayStr();
+    const cur = today.slice(0, 7), day = Number(today.slice(8));
+    const payYm = day >= 12 ? cur : shiftYm(cur, -1); // いま確定している、いちばん新しい請求の月
+    const useYm = shiftYm(payYm, -1);
+    const [uy, um] = useYm.split("-").map(Number);
+    const useEnd = `${useYm}-${pad(new Date(uy, um, 0).getDate())}`;
+    const cov = S.imports.rakuten;
+    if (cov && cov.payYm && cov.payYm >= payYm) return null;
+    // 前の版で取り込んだ分（何月払いかを覚えていない）は、利用の月の20日より後まで入っていれば取り込み済みとみなす
+    if (cov && !cov.payYm && cov.lastDate >= `${useYm}-20`) return null;
+    return { payYm, useYm, payM: Number(payYm.slice(5)), useM: um, payDay: CARD_RULES.rakuten.payDay };
+  }
+  function renderNotice() {
+    const root = $("#notice");
+    if (!root) return;
+    const r = S.mode === "connecting" || !S.canWrite || (S.db && !S.importsLoaded) ? null : statementReady();
+    if (!r) { root.replaceChildren(); return; }
+    root.replaceChildren(h("div", { class: "kb-notice" },
+      brandIcon("楽天カード", "kb-nic"),
+      h("div", null,
+        h("b", null, `楽天カードの${r.payM}月払いの明細を取り込めます`),
+        h("small", null, `${r.useM}月の利用分の請求が確定しています。${r.payM}月${r.payDay}日に引き落とし。`)),
+      h("button", { type: "button", class: "btn btn-primary", onclick: openImport }, "明細を取り込む")));
+  }
+
+  // ---------- KAKEIBO v18：毎月の支払い（明細から見つけたもの） ----------
+  // [言葉, 表示の名前]。ロゴはお店のロゴのしくみで出す
+  const SUBS = [
+    [/NETFLIX|ネットフリックス/i, "Netflix"],
+    [/SPOTIFY|スポティファイ/i, "Spotify"],
+    [/APPLE ?COM ?BILL|ITUNES|APPLE ?(ONE|MUSIC)/i, "Apple"],
+    [/CHATGPT|OPENAI/i, "ChatGPT"],
+    [/ANTHROPIC|CLAUDE/i, "Claude"],
+    [/YOUTUBE ?(PREMIUM|MUSIC)|GOOGLE ?\*? ?YOUTUBE/i, "YouTube Premium"],
+    [/GOOGLE ?(ONE|STORAGE|PLAY)/i, "Google"],
+    [/U-?NEXT|ユーネクスト/i, "U-NEXT"],
+    [/DISNEY ?(\+|PLUS)|ディズニープラス/i, "ディズニープラス"],
+    [/HULU|フールー/i, "Hulu"],
+    [/ABEMA/i, "ABEMA"],
+    [/DAZN/i, "DAZN"],
+    [/LEMINO|レミノ/i, "Lemino"],
+    [/AMAZON ?PRIME|プライム会費|PRIME ?VIDEO/i, "Amazon プライム"],
+    [/NINTENDO ?SWITCH ?ONLINE|PLAYSTATION ?PLUS|PS ?PLUS/i, "ゲームの定額"],
+    [/MICROSOFT ?365|ADOBE/i, "ソフトの定額"],
+    [/POVO|ポヴォ/i, "povo"],
+    [/SUBS(CRIPTION)?\b|サブスク|月額/i, ""]
+  ];
+  const SRC_NAMES = { rakuten: "楽天カード", dcard: "dカード", mufg: "三菱UFJデビット" };
+  function findSubs() {
+    const all = new Map();
+    for (const e of RECENT.list.concat(S.entries)) all.set(e.ym + "/" + e.id, e);
+    const today = todayStr();
+    const since = new Date(Date.parse(today) - 62 * 86400000).toISOString().slice(0, 10);
+    const by = new Map();
+    for (const e of all.values()) {
+      if (e.kind !== "out" || e.person !== S.view || !e.memo) continue;
+      const t = toHalf(e.memo);
+      const hit = SUBS.find(([re]) => re.test(t));
+      if (!hit) continue;
+      const name = hit[1] || t.slice(0, 24);
+      const g = by.get(name) || { name, last: null, n: 0 };
+      g.n++;
+      if (!g.last || e.date > g.last.date || (e.date === g.last.date && e.amount > g.last.amount)) g.last = e;
+      by.set(name, g);
+    }
+    return [...by.values()].filter((g) => g.last.date >= since)
+      .sort((a, b) => b.last.amount - a.last.amount || a.name.localeCompare(b.name, "ja"));
+  }
+  function renderSubs() {
+    const card = $("#subs");
+    if (!card) return;
+    if (S.mode === "connecting" || S.page !== "card") { card.hidden = true; return; }
+    if (RECENT.key !== todayStr().slice(0, 7)) {
+      if (!RECENT.loading) loadRecent().then(() => { if (S.page === "card") renderSubs(); });
+      if (!RECENT.list.length) { card.hidden = true; return; }
+    }
+    const list = findSubs();
+    if (!list.length) { card.hidden = true; return; }
+    card.hidden = false;
+    const total = list.reduce((s, g) => s + Math.round(Number(g.last.amount)), 0);
+    card.replaceChildren(
+      h("h2", null, "毎月の支払い"),
+      h("div", { class: "sub-total" }, h("span", null, "1か月の合計（目安）"), h("b", null, yen(total))),
+      ...list.map((g) => {
+        const e = g.last;
+        const host = logoHostFor(e.memo);
+        const fb = () => h("span", { class: "sub-ic", "aria-hidden": "true" }, Array.from(g.name)[0]);
+        const src = SOURCES.find((s) => s.id === e.src);
+        const payBy = e.src ? (SRC_NAMES[e.src] || "カード") : "手入力";
+        return h("div", { class: "sub-row" },
+          host ? logoBox(host, "sub-ic", fb) : fb(),
+          h("span", { class: "sub-name" }, g.name),
+          h("span", { class: "sub-amt" }, yen(Math.round(Number(e.amount)))),
+          h("span", { class: "sub-sub" },
+            h("span", null, `${mdLabel(e.date)}`),
+            h("span", { class: "sub-card" + (src && src.retired ? " old" : "") }, payBy),
+            src && src.retired ? h("span", null, "支払い方法の変更が必要です") : null)
+        );
+      }),
+      h("p", { class: "sub-note" }, "この3か月の記録から、毎月の支払いらしいものを出しています。金額は、それぞれいちばん新しい請求です。")
+    );
   }
 
   // ---------- 口座の残高と引き落とし予定 ----------
@@ -3468,11 +3659,14 @@ import { firebaseConfig } from "./config.js";
         }
       }
       p.amount = sum; p.count = n;
+      const cov = S.imports[p.card];
+      if (cov && cov.billed != null && cov.billedYm && p.pay.slice(0, 7) === cov.billedYm) { p.amount = cov.billed; p.billed = true; p.count = Math.max(n, 1); }
     }
     if (run !== debitRun) return;
     // カードごとに、次の1回は必ず、その次は記録があるときだけ出す
     const seen = {};
-    S.debits = plans.filter((p) => { seen[p.card] = (seen[p.card] || 0) + 1; return seen[p.card] === 1 || p.count > 0; })
+    const retired = new Set(SOURCES.filter((s) => s.retired).map((s) => s.id));
+    S.debits = plans.filter((p) => { seen[p.card] = (seen[p.card] || 0) + 1; return (seen[p.card] === 1 && !retired.has(p.card)) || p.count > 0; })
       .sort((a, b) => a.pay.localeCompare(b.pay));
     S.debitsLoaded = true;
     renderMoney();
@@ -3482,7 +3676,10 @@ import { firebaseConfig } from "./config.js";
     const covered = !!cov && cov.lastDate >= c.to;
     let sub = `${mdLabel(c.from)}〜${mdLabel(c.to)}の利用分`;
     let amountText, known;
-    if (c.count > 0) {
+    if (c.billed) {
+      amountText = yen(c.amount); known = true;
+      sub += "・明細の請求額";
+    } else if (c.count > 0) {
       amountText = yen(c.amount); known = true;
       if (!cov || cov.lastDate < c.to) sub += "（取り込んだ分だけの合計です）";
     } else if (covered) {
@@ -3541,7 +3738,7 @@ import { firebaseConfig } from "./config.js";
     });
     card.replaceChildren(h("h2", null, "口座の残高と引き落とし予定"), ...blocks);
     if (list.some((a) => a.cards.length)) {
-      card.append(h("p", { class: "money-foot" }, "引き落とし額は、取り込んだカード明細の合計です。手で入れた記録とレシートの記録は入りません。引き落とし日が土日祝日のときは、翌営業日になることがあります。"));
+      card.append(h("p", { class: "money-foot" }, "引き落とし額は、取り込んだカード明細の合計です（手で入れた記録とレシートの記録は入りません）。「明細の請求額」とあるものは、カード会社が確定した請求額です。引き落とし日が土日祝日のときは、翌営業日になることがあります。"));
     }
   }
   const B = { acct: null };
@@ -3816,6 +4013,7 @@ import { firebaseConfig } from "./config.js";
           const snap = await withRetry(() => ref.get());
           if (!snap.exists) {
             const now = Date.now();
+            RECENT.key = "";
             await settle(withRetry(() => ref.set({
               date, kind: it.kind, amount: it.amount, cat: it.cat, person: it.person,
               memo: it.name, createdAt: now, updatedAt: now, src: "fixed", fixedId: it.id
@@ -4092,7 +4290,7 @@ import { firebaseConfig } from "./config.js";
     $("#addIn").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addCat("catsIn", "#addIn"); } });
     $("#btnImport").addEventListener("click", openImport);
     $("#csvFile").addEventListener("change", (e) => onCsvFile(e.target.files && e.target.files[0]));
-    $("#btnAllOn").addEventListener("click", () => { if (I.busy) return; for (const r of I.rows) if (!r.dup) r.include = true; renderImport(); });
+    $("#btnAllOn").addEventListener("click", () => { if (I.busy) return; for (const r of I.rows) if (!r.dup && !r.lock) r.include = true; renderImport(); });
     $("#btnAllOff").addEventListener("click", () => { if (I.busy) return; for (const r of I.rows) r.include = false; renderImport(); });
     $("#btnImpBack").addEventListener("click", () => { if (!I.busy) showImpStep(1); });
     $("#btnImpRun").addEventListener("click", runImport);
