@@ -903,7 +903,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
       </details>
       <details class="logo-auto">
         <summary>ロゴの絵の取り方</summary>
-        <p>ロゴの絵は、Google のアイコン配信に、お店のサイトのアドレスだけを送って取ってきます。Google から取れないときや、Google の絵が小さくて荒く見えるときは、お店のサイトから直接取ります（そのお店のサイトには、この端末の通信元が伝わります。家計簿のアドレスは送りません）。</p>
+        <p>ロゴの絵は、Google のアイコン配信に、お店のサイトのアドレスだけを送って取ってきます。Google から取れないときや、Google の絵が小さくて荒く見えるときは、お店のサイトから直接取ります（そのお店のサイトには、この端末の通信元が伝わります。家計簿のアドレスは送りません）。それでも小さいときは、無料のアイコン配信 Icon Horse にも、お店のサイトのアドレスだけを送って取ってきます。</p>
       </details>
     </section>
 
@@ -2698,6 +2698,7 @@ import { firebaseConfig } from "./config.js";
     return m ? m.host : "";
   }
   function logoUrl(host) { return "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(host) + "&sz=128"; }
+  function iconHorseUrl(host) { return "https://icon.horse/icon/" + encodeURIComponent(host); }
   // 白い台にロゴ。まず Google のアイコン配信から取る。読めないとき・小さすぎる（16px の地球のマーク）ときは、
   // お店のサイトから直接マークを取る（apple-touch-icon.png → favicon.ico。KAKEIBO v14）。直接取ったものは本物のマークなので 16px でも使う。
   // どれも取れなければ fallback() に替える。どの絵を使うかはお店ごとに1回だけ確かめて、開いている間おぼえておく
@@ -2715,6 +2716,31 @@ import { firebaseConfig } from "./config.js";
       im.src = src;
     });
   }
+  // Icon Horse の絵を読む。読み取りが許されていれば（CORS）、四すみの色で代わりの絵（濃い灰色の地）かを見分ける。
+  // 許されていなければ、見分けずに大きさだけで決める（Google でマークが見つかった店なので、代わりの絵になることはまれ）
+  function loadHorse(host) {
+    const src = iconHorseUrl(host);
+    return new Promise((res) => {
+      const im = new Image();
+      im.crossOrigin = "anonymous";
+      im.referrerPolicy = "no-referrer";
+      im.onload = () => {
+        let fallback = false;
+        try {
+          const c = document.createElement("canvas");
+          c.width = c.height = 16;
+          const x = c.getContext("2d");
+          x.drawImage(im, 0, 0, 16, 16);
+          const d = x.getImageData(0, 0, 16, 16).data;
+          const near = (i) => d[i + 3] > 200 && Math.abs(d[i] - 31) + Math.abs(d[i + 1] - 41) + Math.abs(d[i + 2] - 55) < 30;
+          fallback = [0, 15, 240, 255].every((p) => near(p * 4));
+        } catch (e) { /* 読み取れない */ }
+        res({ src, w: im.naturalWidth || 0, fallback });
+      };
+      im.onerror = () => { loadLogo(src).then((r) => res(r ? Object.assign(r, { fallback: false }) : null)); };
+      im.src = src;
+    });
+  }
   function pickLogoSrc(host) {
     if (LOGO_PICK.has(host)) return LOGO_PICK.get(host);
     const p = (async () => {
@@ -2723,7 +2749,14 @@ import { firebaseConfig } from "./config.js";
       const gOk = g && g.w >= 20;
       const a = await loadLogo("https://" + host + "/apple-touch-icon.png");
       if (a && (a.w === 0 || a.w >= 16) && (!gOk || a.w === 0 || a.w > g.w)) return a.src;
-      if (gOk) return g.src;
+      // KAKEIBO v20：それでも小さいときは Icon Horse（無料のアイコン配信。サイトのページに書かれた大きいマークも探す）を試す。
+      // Google でマークが見つかった店だけ（マークのない店では、Icon Horse が頭文字の代わりの絵を返すため）。
+      // 64px 以上かつ Google より大きいときだけ使い、代わりの絵（濃い灰色 #1F2937 の地に文字）と分かったときは使わない
+      if (gOk) {
+        const hz = await loadHorse(host);
+        if (hz && !hz.fallback && hz.w >= LOGO_SHARP && hz.w > g.w) return hz.src;
+        return g.src;
+      }
       const f = await loadLogo("https://" + host + "/favicon.ico");
       if (f && (f.w === 0 || f.w >= 16)) return f.src;
       return "";
