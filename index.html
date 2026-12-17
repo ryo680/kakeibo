@@ -477,6 +477,8 @@ main > .card.setup { margin: 8px 16px; }
 .kb-row .mid b { font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kb-row .mid i { font-style: normal; font-size: 14px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
 .kb-row .mid i.k { color: var(--shared); }
+/* v19：買ったもの（一覧の2行目） */
+.kb-row .mid i.it { color: #E0E0E0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kb-tags { display: flex; gap: 4px; flex-wrap: wrap; }
 .kb-tag { font-size: 14px; font-weight: 700; line-height: 22px; padding: 0 7px; border-radius: 4px; background: #3A3A3A; color: var(--ink); white-space: nowrap; }
 .kb-tag.k { background: var(--shared); color: #000; }
@@ -775,8 +777,8 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
       <div class="ke-rbody" id="fRideBody"></div>
     </div>
     <div class="field">
-      <label class="lab" for="fMemo">メモ（なくてもよい）</label>
-      <input type="text" id="fMemo" maxlength="100" placeholder="例：スーパー玉出" autocomplete="off">
+      <label class="lab" for="fMemo" id="fMemoLab">お店（なくてもよい）</label>
+      <input type="text" id="fMemo" maxlength="50" placeholder="例：スーパー玉出" autocomplete="off">
     </div>
     <div class="field ke-logo" id="fLogoField" hidden>
       <span class="lab">お店のロゴ</span>
@@ -797,6 +799,11 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
         </div>
         <p class="receipt-status" id="fLogoStatus" role="status"></p>
       </div>
+    </div>
+    <div class="field" id="fItemField">
+      <label class="lab" for="fItem">買ったもの（なくてもよい）</label>
+      <input type="text" id="fItem" maxlength="49" placeholder="例：ヒートテック 2枚" autocomplete="off">
+      <p class="hint">ロゴとよく行く店は「お店」で決まります。買ったものは、一覧と検索に出ます。</p>
     </div>
     <div class="field" id="fTateField">
       <span class="lab">立て替え</span>
@@ -896,7 +903,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
       </details>
       <details class="logo-auto">
         <summary>ロゴの絵の取り方</summary>
-        <p>ロゴの絵は、Google のアイコン配信に、お店のサイトのアドレスだけを送って取ってきます。Google から取れないときは、お店のサイトから直接取ります（そのお店のサイトには、この端末の通信元が伝わります。家計簿のアドレスは送りません）。</p>
+        <p>ロゴの絵は、Google のアイコン配信に、お店のサイトのアドレスだけを送って取ってきます。Google から取れないときや、Google の絵が小さくて荒く見えるときは、お店のサイトから直接取ります（そのお店のサイトには、この端末の通信元が伝わります。家計簿のアドレスは送りません）。</p>
       </details>
     </section>
 
@@ -1883,10 +1890,11 @@ import { firebaseConfig } from "./config.js";
   // ---------- ホーム：よく使ったお店（KAKEIBO v16） ----------
   // 記録をお店ごとにまとめる。ロゴのある店はロゴの名前で、ロゴのない店はメモのままでまとめる
   function shopOf(e) {
-    const m = logoMatchFor(e.memo);
-    if (m && PAY_HOSTS.has(m.host)) { const nm = payShopName(e.memo); return { key: m.host + "|" + kanaKey(nm).toUpperCase(), host: m.host, name: nm }; }
+    const shop = memoShop(e.memo);
+    const m = logoMatchFor(shop);
+    if (m && PAY_HOSTS.has(m.host)) { const nm = payShopName(shop); return { key: m.host + "|" + kanaKey(nm).toUpperCase(), host: m.host, name: nm }; }
     if (m) return { key: m.host + "|" + m.word, host: m.host, name: m.word };
-    const t = String(e.memo || "").trim();
+    const t = shop;
     return t ? { key: "memo|" + kanaKey(t).toUpperCase(), host: "", name: t } : null;
   }
   function shopTotals(items) {
@@ -1953,6 +1961,7 @@ import { firebaseConfig } from "./config.js";
       : `払った ${fmt(e.amount)}円・うち${pname(o)}の分 ${fmt(it.t.amount)}円`;
     const sign = e.kind === "in" ? "+" : amt > 0 ? "−" : "";
     const title = entryTitle(e);
+    const item = memoItem(e.memo);
     const tags = [];
     if (it.t) tags.push(h("span", { class: "kb-tag k" }, it.role === "covered" ? "立て替えてもらった" : "立て替え"));
     if (e.src === "fixed") tags.push(h("span", { class: "kb-tag" }, "毎月"));
@@ -1960,13 +1969,14 @@ import { firebaseConfig } from "./config.js";
     const btn = h("button", {
       class: "kb-row", type: "button",
       disabled: !S.canWrite,
-      "aria-label": `${dayLabel(e.date)} ${e.cat} ${e.kind === "in" ? "収入" : "支出"} ${yen(amt)}${sub ? " " + sub : ""}${e.memo ? " " + e.memo : ""}`,
+      "aria-label": `${dayLabel(e.date)} ${e.cat} ${e.kind === "in" ? "収入" : "支出"} ${yen(amt)}${sub ? " " + sub : ""}${e.memo ? " " + memoText(e.memo) : ""}`,
       onclick: () => openEntry(e)
     },
       entryIcon(e),
       h("span", { class: "mid" },
         h("b", null, title),
-        h("i", null, e.memo ? e.cat : (e.kind === "in" ? "収入" : "支出")),
+        item ? h("i", { class: "it" }, item) : null,
+        h("i", null, memoShop(e.memo) ? e.cat : (e.kind === "in" ? "収入" : "支出")),
         sub ? h("i", { class: "k" }, sub) : null,
         tags.length ? h("span", { class: "kb-tags" }, tags) : null
       ),
@@ -2135,6 +2145,9 @@ import { firebaseConfig } from "./config.js";
       b.querySelector(".nm").textContent = pname(b.dataset.person);
     }
     $("#fHint").hidden = !!F.editing || F.kind !== "out";
+    $("#fMemoLab").textContent = F.kind === "in" ? "メモ（なくてもよい）" : "お店（なくてもよい）";
+    $("#fMemo").placeholder = F.kind === "in" ? "例：失業手当" : "例：スーパー玉出";
+    $("#fItemField").hidden = F.kind === "in" && !$("#fItem").value.trim();
     renderShops();
     renderRide();
     renderMemoLogo();
@@ -2172,12 +2185,13 @@ import { firebaseConfig } from "./config.js";
     F.person = e ? e.person : "p1";
     const t = e ? splitOf(e) : null;
     F.tateOn = !!t;
-    F.ride = e && isRideCat(e.cat) ? parseRideMemo(e.memo) : null;
-    F.rideAuto = F.ride ? e.memo : "";
+    F.ride = e && isRideCat(e.cat) ? parseRideMemo(memoShop(e.memo)) : null;
+    F.rideAuto = F.ride ? memoShop(e.memo) : "";
     $("#fTate").value = t ? String(t.amount) : "";
     $("#fAmount").value = e ? fmt(e.amount) : ""; fitAmount();
     $("#fDate").value = e ? e.date : defaultDate();
-    $("#fMemo").value = e ? e.memo : "";
+    $("#fMemo").value = e ? memoShop(e.memo) : "";
+    $("#fItem").value = e ? memoItem(e.memo) : "";
     LF.open = false; $("#fLogoForm").hidden = true; $("#fLogoBtn").setAttribute("aria-expanded", "false");
     $("#entryTitle").textContent = e ? "記録を直す" : "記録する";
     $("#btnDelete").hidden = !e;
@@ -2212,7 +2226,7 @@ import { firebaseConfig } from "./config.js";
     const now = Date.now();
     const data = {
       date, kind: F.kind, amount, cat: F.cat, person: F.person,
-      memo: $("#fMemo").value.trim().slice(0, 100),
+      memo: joinMemo($("#fMemo").value, $("#fItem").value),
       createdAt: F.editing ? (F.editing.createdAt || now) : now,
       updatedAt: now
     };
@@ -2632,10 +2646,22 @@ import { firebaseConfig } from "./config.js";
   S.logos = S.logos || [];
   // 店名を「収入」にした自分のロゴは、ほかのロゴが出ない収入の記録に使う（KAKEIBO v13）。メモの言葉としては使わない（「収入印紙」などに出ないように）
   const INCOME_LOGO_KEY = kanaKey("収入").toUpperCase();
+  // メモの「お店」と「買ったもの」（KAKEIBO v19）。保存は今までどおりメモ1つで、「店名／買ったもの」の形（全角の ／ で区切る）。
+  // ロゴ・よく行く店・よく使ったお店・費目の見当は「お店」の部分だけで決める（買ったものの言葉で、別の店のロゴにならないように）
+  const ITEM_SEP = "／";
+  function memoShop(memo) { const t = String(memo || ""); const i = t.indexOf(ITEM_SEP); return (i < 0 ? t : t.slice(0, i)).trim(); }
+  function memoItem(memo) { const t = String(memo || ""); const i = t.indexOf(ITEM_SEP); return i < 0 ? "" : t.slice(i + 1).trim(); }
+  function joinMemo(shop, item) {
+    shop = String(shop || "").replace(/／/g, "/").trim();
+    item = String(item || "").trim();
+    return (item ? shop + ITEM_SEP + item : shop).slice(0, 100);
+  }
+  // 読み上げや立て替えの一覧で使う形「ユニクロ（ヒートテック 2枚）」
+  function memoText(memo) { const a = memoShop(memo), b = memoItem(memo); return b ? (a ? `${a}（${b}）` : b) : a; }
   // 記録の店名に合うロゴ。自分で足したロゴが先。自分のロゴが2つ以上合うときは、言葉の長いほう（同じ長さなら新しいほう）を使う
   // （記録の画面の「ロゴを変える」で足したロゴが、前からある短い言葉のロゴに負けないように。KAKEIBO v15）
   function logoMatchFor(text) {
-    const t = String(text || "").trim();
+    const t = memoShop(text);
     if (!t) return null;
     const key = kanaKey(t).toUpperCase();
     let best = null;
@@ -2656,15 +2682,16 @@ import { firebaseConfig } from "./config.js";
   const PAY_HOSTS = new Set(["squareup.com", "thebase.com", "paypay.ne.jp"]);
   const payShopName = (memo) => String(memo || "").trim().replace(/^(SQ|BASE) ?\* ?/i, "").trim() || String(memo || "").trim();
   function entryTitle(e) {
-    if (e.memo && e.src && e.src !== "fixed") {
-      const m = logoMatchFor(e.memo);
-      if (m && PAY_HOSTS.has(m.host)) return payShopName(e.memo);
+    const shop = memoShop(e.memo);
+    if (shop && e.src && e.src !== "fixed") {
+      const m = logoMatchFor(shop);
+      if (m && PAY_HOSTS.has(m.host)) return payShopName(shop);
       if (m) {
-        if (m.own) { const d = defaultLogoMatch(kanaKey(e.memo).toUpperCase()); if (d && d.host === m.host) return d.word; }
+        if (m.own) { const d = defaultLogoMatch(kanaKey(shop).toUpperCase()); if (d && d.host === m.host) return d.word; }
         return m.word;
       }
     }
-    return e.memo || e.cat;
+    return shop || e.cat;
   }
   function logoHostFor(text) {
     const m = logoMatchFor(text);
@@ -2675,22 +2702,32 @@ import { firebaseConfig } from "./config.js";
   // お店のサイトから直接マークを取る（apple-touch-icon.png → favicon.ico。KAKEIBO v14）。直接取ったものは本物のマークなので 16px でも使う。
   // どれも取れなければ fallback() に替える。どの絵を使うかはお店ごとに1回だけ確かめて、開いている間おぼえておく
   // （画面を描き直すたびに、取れない通信をくり返さないため）
+  // KAKEIBO v19：Google の絵が 64px より小さい（拡大すると荒く見える）ときは、お店のサイトの apple-touch-icon（ふつう 180px）も試し、
+  // 大きいほうを使う。サイトにないときは Google の絵のまま。幅が分からない絵（SVG など）は大きいものとして扱う
   const LOGO_SRC = new Map(), LOGO_PICK = new Map();
-  function logoSrcs(host) {
-    return [[logoUrl(host), 20], ["https://" + host + "/apple-touch-icon.png", 16], ["https://" + host + "/favicon.ico", 16]];
+  const LOGO_SHARP = 64;
+  function loadLogo(src) {
+    return new Promise((res) => {
+      const im = new Image();
+      im.referrerPolicy = "no-referrer";
+      im.onload = () => res({ src, w: im.naturalWidth || 0 });
+      im.onerror = () => res(null);
+      im.src = src;
+    });
   }
   function pickLogoSrc(host) {
     if (LOGO_PICK.has(host)) return LOGO_PICK.get(host);
-    const p = new Promise((resolve) => {
-      const srcs = logoSrcs(host);
-      let i = 0;
-      const im = new Image();
-      im.referrerPolicy = "no-referrer";
-      const next = () => { i += 1; if (i < srcs.length) im.src = srcs[i][0]; else resolve(""); };
-      im.onload = () => { if (im.naturalWidth && im.naturalWidth < srcs[i][1]) next(); else resolve(srcs[i][0]); };
-      im.onerror = next;
-      im.src = srcs[0][0];
-    });
+    const p = (async () => {
+      const g = await loadLogo(logoUrl(host));
+      if (g && (g.w === 0 || g.w >= LOGO_SHARP)) return g.src;
+      const gOk = g && g.w >= 20;
+      const a = await loadLogo("https://" + host + "/apple-touch-icon.png");
+      if (a && (a.w === 0 || a.w >= 16) && (!gOk || a.w === 0 || a.w > g.w)) return a.src;
+      if (gOk) return g.src;
+      const f = await loadLogo("https://" + host + "/favicon.ico");
+      if (f && (f.w === 0 || f.w >= 16)) return f.src;
+      return "";
+    })();
     LOGO_PICK.set(host, p);
     p.then((src) => {
       if (!src && navigator.onLine === false) { LOGO_PICK.delete(host); return; }   // 圏外で取れなかったときはおぼえない
@@ -3066,7 +3103,7 @@ import { firebaseConfig } from "./config.js";
     const by = new Map();
     for (const e of all.values()) {
       if (e.kind !== "out" || e.src || e.person !== S.me) continue;
-      const name = String(e.memo || "").trim();
+      const name = memoShop(e.memo);
       if (!name || name.length > 24) continue;
       const g = by.get(name) || { name, n: 0, last: "", cat: e.cat };
       g.n++;
@@ -3183,7 +3220,7 @@ import { firebaseConfig } from "./config.js";
       for (const ym of [ymOf(c.date), shiftYm(ymOf(c.date), -1), shiftYm(ymOf(c.date), -2)]) {
         let ex = [];
         try { ex = await existingFor(ym); } catch (e) { ex = []; }
-        if (ex.some((e) => e.kind !== "in" && Math.round(Number(e.amount)) === c.amount && e.memo && sameShop(String(e.memo).replace(/^返金 /, ""), c.desc.replace(/^返金 /, "")))) { found = true; break; }
+        if (ex.some((e) => e.kind !== "in" && Math.round(Number(e.amount)) === c.amount && e.memo && sameShop(memoShop(e.memo).replace(/^返金 /, ""), c.desc.replace(/^返金 /, "")))) { found = true; break; }
       }
       c.include = found;
       c.cxNote = found ? "キャンセル。前に取り込んだ利用の返金として入れます" : "キャンセル。元の利用が見つからないので外しています";
@@ -3543,8 +3580,8 @@ import { firebaseConfig } from "./config.js";
     const since = new Date(Date.parse(today) - 62 * 86400000).toISOString().slice(0, 10);
     const by = new Map();
     for (const e of all.values()) {
-      if (e.kind !== "out" || e.person !== S.view || !e.memo) continue;
-      const t = toHalf(e.memo);
+      if (e.kind !== "out" || e.person !== S.view || !memoShop(e.memo)) continue;
+      const t = toHalf(memoShop(e.memo));
       const hit = SUBS.find(([re]) => re.test(t));
       if (!hit) continue;
       const name = hit[1] || t.slice(0, 24);
@@ -3799,7 +3836,7 @@ import { firebaseConfig } from "./config.js";
     let sub = t.type === "tate"
       ? `${dayLabel(t.date)}　${pname(t.payer)}が${pname(other(t.payer))}の分を立て替え`
       : `${dayLabel(t.date)}　${pname(other(t.payer))}から${pname(t.payer)}へ`;
-    if (t.memo) sub += `　${t.memo}`;
+    if (t.memo) sub += `　${memoText(t.memo)}`;
     const onclick = async () => {
       if (t.type === "back") { closeSheet(); openBack(t, true); return; }
       if (!orphan) { goToEntry(t); return; }
