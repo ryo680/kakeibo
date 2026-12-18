@@ -710,7 +710,6 @@ input[type="text"], input[type="email"], input[type="password"], input[type="dat
     <h1 class="kb-title" id="homeTitle">—</h1>
     <section id="notice" aria-label="お知らせ"></section>
     <section id="summary" aria-label="この月の集計"></section>
-    <section id="topShops" aria-label="よく使ったお店"></section>
     <section id="breakdown" aria-label="費目ごとの支出"></section>
     <section id="tatekae" aria-label="立て替え"></section>
   </div>
@@ -1908,6 +1907,7 @@ import { firebaseConfig } from "./config.js";
     }
     return [...map.values()];
   }
+  // KAKEIBO v21：ホームの「よく使ったお店」は出さない（本人：ロゴが荒いため。12/17）。#topShops の場所をなくしたので、ここは何もしない
   function renderTopShops() {
     const root = $("#topShops");
     if (!root) return;
